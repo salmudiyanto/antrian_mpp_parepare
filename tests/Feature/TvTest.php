@@ -48,6 +48,26 @@ class TvTest extends TestCase
         $this->get('/tv')->assertOk()->assertSee('Sedang dipanggil')->assertSee('js/tv.js', false);
     }
 
+    public function test_peran_penampil_ditandai_di_halaman_tv()
+    {
+        $this->get('/tv')->assertSee('data-viewer="0"', false);
+        $this->get('/tv?peran=penampil')->assertSee('data-viewer="1"', false);
+    }
+
+    public function test_data_tv_bersama_dicache_singkat_tetapi_kursor_tetap_segar()
+    {
+        config(['tv.cache_seconds' => 5]);
+        \Illuminate\Support\Facades\Cache::flush();
+        \App\Models\Setting::updateOrCreate(['key' => 'running_text'], ['value' => 'Satu']);
+        $this->assertSame('Satu', $this->getJson('/tv/data')->json('running_text'));
+
+        \App\Models\Setting::updateOrCreate(['key' => 'running_text'], ['value' => 'Dua']);
+        $this->assertSame('Satu', $this->getJson('/tv/data')->json('running_text'), 'bagian bersama dipakai ulang selama TTL');
+
+        config(['tv.cache_seconds' => 0]);
+        $this->assertSame('Dua', $this->getJson('/tv/data')->json('running_text'));
+    }
+
     public function test_muat_pertama_hanya_memberi_kursor_bukan_panggilan_lama()
     {
         (new TicketIssuer())->issue($this->service, 'kiosk');

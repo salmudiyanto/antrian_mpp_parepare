@@ -9,14 +9,15 @@ use App\Models\Ticket;
 use App\Models\TicketEvent;
 use App\Services\Queue\ServiceStatus;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class TvController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        return view('tv.index', ['dataUrl' => route('tv.data')]);
+        return view('tv.index', ['dataUrl' => route('tv.data'), 'viewer' => $request->query('peran') === 'penampil']);
     }
 
     /**
@@ -54,6 +55,18 @@ class TvController extends Controller
             $cursor = $events ? max(array_column($events, 'id')) : $cursor;
         }
 
+        $ttl = (int) config('tv.cache_seconds', 0);
+        $shared = $ttl > 0
+            ? Cache::remember('tv.shared', $ttl, function () use ($now, $date) { return $this->shared($now, $date); })
+            : $this->shared($now, $date);
+
+        return response()->json(array_merge(['cursor' => $cursor, 'events' => $events], $shared))
+            ->header('Cache-Control', 'no-store');
+    }
+
+    /** Bagian yang sama untuk semua TV; dicache singkat agar 10 TV tidak mengulang query yang sama. */
+    protected function shared($now, $date)
+    {
         $calling = Ticket::with(['counter', 'service'])
             ->where('queue_date', $date)->where('status', Ticket::STATUS_CALLED)
             ->orderByDesc('called_at')->limit(4)->get()
@@ -66,14 +79,12 @@ class TvController extends Controller
                 ];
             })->all();
 
-        return response()->json([
-            'cursor' => $cursor,
-            'events' => $events,
+        return [
             'calling' => $calling,
             'cells' => $this->cells($now, $date),
             'announcements' => $this->announcements($now),
             'running_text' => (string) Setting::getValue('running_text', ''),
-        ])->header('Cache-Control', 'no-store');
+        ];
     }
 
     protected function cells($now, $date)
@@ -84,7 +95,7 @@ class TvController extends Controller
             ->whereIn('status', [Ticket::STATUS_CALLED, Ticket::STATUS_SERVING])
             ->orderBy('called_at')->get()->groupBy('service_id');
         $last = Ticket::where('queue_date', $date)->whereNotNull('first_called_at')
-            ->orderBy('called_at')->get()->groupBy('service_id');
+            ->orderBy('called_at')->get(['service_id', 'ticket_number', 'called_at'])->groupBy('service_id');
 
         return $services->map(function ($s) use ($now, $active, $last) {
             $status = ServiceStatus::for($s, $now);

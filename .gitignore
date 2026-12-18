@@ -26,3 +26,6 @@ yarn-error.log
 /deploy/kiosk-print-work.bat
 /deploy/wa-work.bat
 /deploy/apache-vhost.conf
+
+# Dokumen markdown tidak ikut repo
+*.md

@@ -4,6 +4,8 @@
     var body = document.body;
     var DATA_URL = body.dataset.url;
     var AUDIO = body.dataset.audio;
+    // Peran penampil (/tv?peran=penampil): hanya menampilkan, tanpa suara dan tanpa membaca peristiwa panggilan.
+    var VIEWER = body.dataset.viewer === '1';
     var POLL_MS = 2500;
     var cursor = null;
     var playlistVersion = null;
@@ -220,13 +222,13 @@
 
     /* ---------- Polling ---------- */
     function poll() {
-        var url = DATA_URL + (cursor === null ? '' : '?since=' + cursor);
+        var url = DATA_URL + (VIEWER || cursor === null ? '' : '?since=' + cursor);
         fetch(url, { cache: 'no-store' })
             .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
             .then(function (d) {
                 var first = cursor === null;
                 cursor = d.cursor;
-                if (!first && d.events.length) enqueue(d.events);
+                if (!VIEWER && !first && d.events.length) enqueue(d.events);
                 renderCalling(d.calling);
                 cells = d.cells; if (page * PAGE_SIZE >= cells.length) page = 0; renderCells();
                 renderTicker(d.running_text);

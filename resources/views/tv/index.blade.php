@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="{{ asset('css/tokens.css') }}">
     <link rel="stylesheet" href="{{ asset('css/tv.css') }}">
 </head>
-<body class="tv" data-url="{{ $dataUrl }}" data-audio="{{ asset('audio') }}">
+<body class="tv" data-url="{{ $dataUrl }}" data-audio="{{ asset('audio') }}" data-viewer="{{ $viewer ? '1' : '0' }}">
     <header class="tv-bar">
         <h2>Mal Pelayanan Publik Kota Parepare</h2>
         <div class="tv-clock"><span id="tv-date"></span><strong id="tv-time">--.--</strong></div>
