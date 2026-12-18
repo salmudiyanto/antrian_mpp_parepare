@@ -1,0 +1,17 @@
+# Akses tanpa "/public".
+# Berkas statis dilayani dari folder public; permintaan lain lewat index.php.
+# Berkas di luar public (.env, app, vendor, dll.) tidak pernah terlayani.
+<IfModule mod_rewrite.c>
+    Options -Indexes
+    RewriteEngine On
+
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+
+    RewriteRule ^(css|js|img|audio|fonts)/.+$ public/$0 [L]
+    RewriteRule ^(favicon\.ico|robots\.txt|logo-antrian-mpp\.png|parepare\.jpeg)$ public/$0 [L]
+
+    RewriteCond %{REQUEST_URI} !^.*/public/
+    RewriteRule ^(.*)$ index.php [L]
+</IfModule>

@@ -1,7 +1,7 @@
 @extends('layouts.base')
 @section('body')
 <header class="topbar">
-    <a class="brand brand-link" href="{{ route('pemohon.index') }}">Antrean MPP Parepare</a>
+    <a class="brand brand-link" href="{{ route('pemohon.index') }}"><img class="logo-mark" src="{{ asset('img/logo-mark.png') }}" width="36" height="36" alt=""><span>Antrean MPP Parepare</span></a>
 </header>
 <main class="pm">
     @if (session('galat'))
@@ -11,6 +11,5 @@
 </main>
 <footer class="pm-foot">
     <span>Mal Pelayanan Publik Kota Parepare</span>
-    <a href="{{ route('login') }}">Masuk petugas</a>
 </footer>
 @endsection

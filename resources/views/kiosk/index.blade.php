@@ -6,9 +6,12 @@
 @section('body')
 <div class="kiosk kiosk-fit">
     <div class="k-top">
-        <header class="k-head">
-            <h1>Ambil nomor antrian</h1>
-            <p>Sentuh layanan yang Anda butuhkan. Struk tercetak otomatis.</p>
+        <header class="k-head k-head-logo">
+            <img class="logo-mark" src="{{ asset('img/logo-mark.png') }}" width="112" height="112" alt="">
+            <div>
+                <h1>Ambil nomor antrian</h1>
+                <p>Sentuh layanan yang Anda butuhkan. Struk tercetak otomatis.</p>
+            </div>
         </header>
         <div class="k-clock" aria-live="off">
             <strong id="k-time">--.--</strong>

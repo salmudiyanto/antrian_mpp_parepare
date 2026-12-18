@@ -17,9 +17,14 @@
     ];
 @endphp
 @section('body')
-<div class="ad">
-    <nav class="ad-nav" aria-label="Menu admin">
-        <a class="ad-brand" href="{{ route('admin.monitor') }}">Antrean MPP Parepare</a>
+<div class="ad" id="ad">
+    <header class="ad-bar">
+        <a class="ad-brand" href="{{ route('admin.monitor') }}"><img class="logo-mark" src="{{ asset('img/logo-mark.png') }}" width="36" height="36" alt=""><span>Antrean MPP Parepare</span></a>
+        <button class="btn btn-secondary btn-sm ad-burger" type="button" id="ad-burger" aria-expanded="false" aria-controls="ad-nav">Menu</button>
+    </header>
+    <div class="ad-scrim" id="ad-scrim" hidden></div>
+    <nav class="ad-nav" id="ad-nav" aria-label="Menu admin">
+        <a class="ad-brand" href="{{ route('admin.monitor') }}"><img class="logo-mark" src="{{ asset('img/logo-mark.png') }}" width="40" height="40" alt=""><span>Antrean MPP Parepare</span></a>
         @foreach ($nav as $group => $links)
             <p class="ad-nav-group">{{ $group }}</p>
             @foreach ($links as $l)
@@ -42,4 +47,18 @@
         @yield('isi')
     </main>
 </div>
+<script>
+(function () {
+    var root = document.getElementById('ad'), btn = document.getElementById('ad-burger'), scrim = document.getElementById('ad-scrim');
+    function set(open) {
+        root.classList.toggle('is-nav-open', open);
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        btn.textContent = open ? 'Tutup' : 'Menu';
+        scrim.hidden = !open;
+    }
+    btn.addEventListener('click', function () { set(!root.classList.contains('is-nav-open')); });
+    scrim.addEventListener('click', function () { set(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
+})();
+</script>
 @endsection

@@ -152,7 +152,7 @@
         }).join('');
     }
 
-    var cells = [], page = 0, PAGE_SIZE = 12;
+    var cells = [], page = 0, PAGE_SIZE = 16;
     function renderCells() {
         var start = page * PAGE_SIZE, slice = cells.slice(start, start + PAGE_SIZE);
         $('cells').innerHTML = slice.map(function (c) {

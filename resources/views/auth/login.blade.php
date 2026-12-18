@@ -6,6 +6,7 @@
 <main class="center-screen">
     <form class="card login-card" method="POST" action="{{ route('login.attempt') }}" novalidate>
         @csrf
+        <img class="logo-mark login-logo" src="{{ asset('img/logo-mark.png') }}" width="96" height="96" alt="Logo Antrean MPP Kota Parepare">
         <h1>Masuk</h1>
         <p class="lead muted">Antrean MPP Kota Parepare · untuk petugas, pimpinan, dan admin</p>
 

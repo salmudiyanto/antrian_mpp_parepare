@@ -4,12 +4,15 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Layar antrean · MPP Parepare</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('img/favicon-32.png') }}">
+    <link rel="icon" type="image/png" sizes="64x64" href="{{ asset('img/favicon-64.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('img/apple-touch-icon.png') }}">
     <link rel="stylesheet" href="{{ asset('css/tokens.css') }}">
     <link rel="stylesheet" href="{{ asset('css/tv.css') }}">
 </head>
 <body class="tv" data-url="{{ $dataUrl }}" data-audio="{{ asset('audio') }}" data-viewer="{{ $viewer ? '1' : '0' }}">
     <header class="tv-bar">
-        <h2>Mal Pelayanan Publik Kota Parepare</h2>
+        <h2 class="tv-title"><img class="logo-mark" src="{{ asset('img/logo-mark.png') }}" width="44" height="44" alt=""><span>Mal Pelayanan Publik Kota Parepare</span></h2>
         <div class="tv-clock"><span id="tv-date"></span><strong id="tv-time">--.--</strong></div>
     </header>
     <div class="tv-main">
@@ -62,6 +65,6 @@
     })();
     </script>
     <div class="tv-sound" id="sound-warn" hidden>Suara belum aktif. Sentuh atau klik layar satu kali.</div>
-    <script src="{{ asset('js/tv.js') }}"></script>
+    <script src="{{ asset('js/tv.js') }}?v={{ filemtime(public_path('js/tv.js')) }}"></script>
 </body>
 </html>

@@ -1,8 +1,8 @@
 <header class="topbar">
     @isset($counter)
-        <span class="brand">Layanan {{ $service->code }} · {{ $service->name }} · {{ $counter->name }}</span>
+        <span class="brand"><img class="logo-mark" src="{{ asset('img/logo-mark.png') }}" width="34" height="34" alt=""><span>Layanan {{ $service->code }} · {{ $service->name }} · {{ $counter->name }}</span></span>
     @else
-        <span class="brand">Antrean MPP Parepare</span>
+        <span class="brand"><img class="logo-mark" src="{{ asset('img/logo-mark.png') }}" width="34" height="34" alt=""><span>Antrean MPP Parepare</span></span>
     @endisset
     <div class="who">
         <span>{{ auth()->user()->name }} · {{ now()->locale('id')->translatedFormat('D, j M Y') }} · {{ now()->format('H.i') }}</span>

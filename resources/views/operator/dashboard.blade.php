@@ -87,19 +87,14 @@
                                     Panggil ulang ({{ $current->call_count }} dari {{ $maxRecall }})
                                 </button>
                             </form>
-                            <form method="POST" action="{{ route('operator.tiket.lewati', $current) }}">@csrf
-                                <button class="btn btn-secondary" type="submit">Lewati</button>
-                            </form>
+                            <button class="btn btn-danger" type="button" data-open="dlg-lewati">Lewati</button>
                         @else
                             <form method="POST" action="{{ route('operator.tiket.selesai', $current) }}">@csrf
                                 <button class="btn btn-primary" type="submit" @if (trim((string) $current->customer_name) === '') disabled title="Simpan nama pemohon dulu" @endif>Selesai</button>
                             </form>
                         @endif
                         @if ($current->is_priority)
-                            <form method="POST" action="{{ route('operator.tiket.turunkan', $current) }}"
-                                  onsubmit="return confirm('Turunkan {{ $current->ticket_number }} menjadi reguler? Dipakai bila pemohon tidak memenuhi syarat prioritas.');">@csrf
-                                <button class="btn btn-secondary" type="submit">Turunkan ke reguler</button>
-                            </form>
+                            <button class="btn btn-secondary" type="button" data-open="dlg-turun">Turunkan ke reguler</button>
                         @endif
                     </div>
                     @if ($current->status === 'SERVING' && trim((string) $current->customer_name) === '')
@@ -147,6 +142,35 @@
         </div>
     </form>
 </dialog>
+
+@if ($current)
+@if ($current->status === 'CALLED')
+<dialog id="dlg-lewati" class="dlg">
+    <form method="POST" action="{{ route('operator.tiket.lewati', $current) }}">
+        @csrf
+        <h2>Lewati {{ $current->ticket_number }}?</h2>
+        <p>Pemohon dianggap tidak hadir. Nomor ini ditandai dilewati dan loket lanjut ke nomor berikutnya. Pemohon perlu menemui petugas atau mengambil nomor baru.</p>
+        <div class="dlg-actions">
+            <button class="btn btn-secondary" type="button" data-close>Batal</button>
+            <button class="btn btn-danger" type="submit">Lewati nomor</button>
+        </div>
+    </form>
+</dialog>
+@endif
+@if ($current->is_priority)
+<dialog id="dlg-turun" class="dlg">
+    <form method="POST" action="{{ route('operator.tiket.turunkan', $current) }}">
+        @csrf
+        <h2>Turunkan {{ $current->ticket_number }} menjadi reguler?</h2>
+        <p>Dipakai bila pemohon tidak memenuhi syarat prioritas. Nomor kembali ke urutan reguler.</p>
+        <div class="dlg-actions">
+            <button class="btn btn-secondary" type="button" data-close>Batal</button>
+            <button class="btn btn-primary" type="submit">Turunkan ke reguler</button>
+        </div>
+    </form>
+</dialog>
+@endif
+@endif
 
 <script>
 (function () {

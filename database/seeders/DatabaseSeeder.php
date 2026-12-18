@@ -12,9 +12,10 @@ class DatabaseSeeder extends Seeder
         $this->call(SettingsSeeder::class);
         $this->call(AdminSeeder::class);
 
-        // Data contoh (layanan A-L placeholder + akun demo) hanya untuk lingkungan lokal.
+        // Data contoh (layanan A-O placeholder + akun demo) hanya untuk lingkungan lokal.
         if (app()->environment('local')) {
             $this->call(DemoDataSeeder::class);
+            $this->call(InstansiMppSeeder::class);
         }
     }
 }

@@ -21,7 +21,7 @@ class DemoDataSeeder extends Seeder
         $breakStart = Setting::getValue('default_break_start', '12:00');
         $breakEnd = Setting::getValue('default_break_end', '13:00');
 
-        foreach (range('A', 'L') as $i => $code) {
+        foreach (range('A', 'O') as $i => $code) {
             $service = Service::query()->firstOrCreate(
                 ['code' => $code],
                 [
