@@ -1,0 +1,31 @@
+# Salin ke C:\xampp\apache\conf\extra\httpd-vhosts.conf, ganti nilai bertanda <...>, lalu restart Apache.
+# Pastikan di httpd.conf aktif: LoadModule rewrite_module, LoadModule ssl_module, LoadModule headers_module,
+# dan Include conf/extra/httpd-vhosts.conf.
+
+<VirtualHost *:80>
+    ServerName <antrian.contoh.go.id>
+    Redirect permanent / https://<antrian.contoh.go.id>/
+</VirtualHost>
+
+<VirtualHost *:443>
+    ServerName <antrian.contoh.go.id>
+    DocumentRoot "<D:/aplikasi/antrian_mpp>/public"
+
+    SSLEngine on
+    SSLCertificateFile    "<C:/xampp/apache/conf/ssl.crt/server.crt>"
+    SSLCertificateKeyFile "<C:/xampp/apache/conf/ssl.key/server.key>"
+
+    <Directory "<D:/aplikasi/antrian_mpp>/public">
+        Options -Indexes +FollowSymLinks
+        AllowOverride All
+        Require all granted
+    </Directory>
+
+    # Laravel menyimpan berkas pengumuman di storage/app/public lewat tautan public/storage.
+    # Jangan membuka folder lain di luar public.
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+
+    ErrorLog  "logs/antrian-error.log"
+    CustomLog "logs/antrian-access.log" common
+</VirtualHost>

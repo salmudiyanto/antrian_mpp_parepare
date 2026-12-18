@@ -1,0 +1,135 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Announcement;
+use App\Models\Counter;
+use App\Models\Service;
+use App\Models\ServiceSchedule;
+use App\Models\Setting;
+use App\Models\Ticket;
+use App\Models\User;
+use App\Services\Queue\CounterSessions;
+use App\Services\Queue\TicketCaller;
+use App\Services\Queue\TicketIssuer;
+use Carbon\Carbon;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
+use Tests\TestCase;
+
+class TvTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private $service;
+    private $counter;
+    private $op;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Carbon::setTestNow(Carbon::parse('2026-12-10 10:00:00', 'Asia/Makassar'));
+        $this->service = Service::create(['code' => 'A', 'name' => 'Layanan A', 'priority_ratio' => 3, 'is_active' => true]);
+        ServiceSchedule::create(['service_id' => $this->service->id, 'weekday' => 4, 'open_time' => '08:00:00', 'close_time' => '15:00:00', 'break_start' => '12:00:00', 'break_end' => '13:00:00']);
+        $this->counter = Counter::create(['service_id' => $this->service->id, 'number' => 3, 'name' => 'Loket 3', 'is_active' => true]);
+        $this->op = User::create(['name' => 'Op', 'username' => 'op', 'password' => Hash::make('x'), 'role' => 'operator', 'is_active' => true]);
+        $this->op->services()->attach($this->service->id);
+        (new CounterSessions())->start($this->op, $this->counter);
+    }
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+        parent::tearDown();
+    }
+
+    public function test_halaman_tv_tampil_tanpa_login()
+    {
+        $this->get('/tv')->assertOk()->assertSee('Sedang dipanggil')->assertSee('js/tv.js', false);
+    }
+
+    public function test_muat_pertama_hanya_memberi_kursor_bukan_panggilan_lama()
+    {
+        (new TicketIssuer())->issue($this->service, 'kiosk');
+        (new TicketCaller())->callNext($this->op, $this->counter);
+
+        $d = $this->getJson('/tv/data')->assertOk()->json();
+        $this->assertSame([], $d['events']);
+        $this->assertGreaterThan(0, $d['cursor']);
+        $this->assertSame('A-001', $d['calling'][0]['number']);
+        $this->assertSame('Loket 3', $d['calling'][0]['counter_name']);
+    }
+
+    public function test_panggilan_baru_dan_panggil_ulang_muncul_sekali()
+    {
+        $issuer = new TicketIssuer();
+        $caller = new TicketCaller();
+        $issuer->issue($this->service, 'kiosk');
+        $cursor = $this->getJson('/tv/data')->json('cursor');
+
+        $t = $caller->callNext($this->op, $this->counter);
+        $d = $this->getJson('/tv/data?since=' . $cursor)->json();
+        $this->assertCount(1, $d['events']);
+        $this->assertSame(['code' => 'A', 'seq' => 1, 'counter_number' => 3], [
+            'code' => $d['events'][0]['code'], 'seq' => $d['events'][0]['seq'], 'counter_number' => $d['events'][0]['counter_number'],
+        ]);
+
+        // Polling berikutnya dengan kursor baru: kosong.
+        $this->assertSame([], $this->getJson('/tv/data?since=' . $d['cursor'])->json('events'));
+
+        $caller->recall($this->op, $t);
+        $d2 = $this->getJson('/tv/data?since=' . $d['cursor'])->json();
+        $this->assertSame('RECALLED', $d2['events'][0]['type']);
+    }
+
+    public function test_panggilan_basi_tidak_diumumkan()
+    {
+        (new TicketIssuer())->issue($this->service, 'kiosk');
+        (new TicketCaller())->callNext($this->op, $this->counter);
+        Carbon::setTestNow(Carbon::parse('2026-12-10 10:05:00', 'Asia/Makassar'));
+        $this->assertSame([], $this->getJson('/tv/data?since=0')->json('events'));
+    }
+
+    public function test_sel_status_pakai_kata()
+    {
+        $cell = function () { return $this->getJson('/tv/data')->json('cells.0.word'); };
+        $this->assertSame('Belum dipanggil', $cell());
+
+        (new TicketIssuer())->issue($this->service, 'kiosk');
+        (new TicketCaller())->callNext($this->op, $this->counter);
+        $this->assertSame('Melayani', $cell());
+
+        Carbon::setTestNow(Carbon::parse('2026-12-10 16:00:00', 'Asia/Makassar'));
+        $this->assertSame('Melayani', $cell()); // masih ada tiket aktif
+        Ticket::query()->update(['status' => 'DONE']);
+        $this->assertSame('Tutup', $cell());
+
+        Carbon::setTestNow(Carbon::parse('2026-12-10 12:30:00', 'Asia/Makassar'));
+        $this->assertSame('Istirahat', $cell());
+    }
+
+    public function test_data_tidak_membocorkan_data_pribadi()
+    {
+        $t = (new TicketIssuer())->issue($this->service, 'online', ['name' => 'Budi Rahasia', 'phone' => '081234567890']);
+        (new TicketCaller())->callNext($this->op, $this->counter);
+        $body = $this->get('/tv/data')->getContent();
+        $this->assertStringNotContainsString('Budi', $body);
+        $this->assertStringNotContainsString('6281234567890', $body);
+        $this->assertStringNotContainsString($t->public_token, $body);
+    }
+
+    public function test_playlist_hanya_yang_tayang_dan_running_text()
+    {
+        Setting::updateOrCreate(['key' => 'running_text'], ['value' => 'Teks uji berjalan']);
+        $admin = User::create(['name' => 'A', 'username' => 'adm', 'password' => 'x', 'role' => 'admin', 'is_active' => true]);
+        $base = ['media_type' => 'IMAGE', 'file_path' => 'announcements/x.jpg', 'original_name' => 'x.jpg', 'mime_type' => 'image/jpeg', 'file_size' => 10, 'duration_seconds' => 10, 'created_by' => $admin->id];
+        Announcement::create($base + ['title' => 'Tayang', 'sort_order' => 1, 'is_active' => true]);
+        Announcement::create($base + ['title' => 'Mati', 'sort_order' => 2, 'is_active' => false]);
+        Announcement::create($base + ['title' => 'Besok', 'sort_order' => 3, 'is_active' => true, 'starts_at' => '2026-12-11 00:00:00']);
+
+        $d = $this->getJson('/tv/data')->json();
+        $this->assertSame('Teks uji berjalan', $d['running_text']);
+        $this->assertCount(1, $d['announcements']['items']);
+        $this->assertSame('Tayang', $d['announcements']['items'][0]['title']);
+    }
+}

@@ -1,0 +1,5 @@
+@echo off
+rem Dijalankan Task Scheduler tiap 1 menit. Perintah berputar sendiri +-55 detik.
+rem Sesuaikan jalur php.exe (harus sama dengan PHP yang dipakai Apache) dan folder aplikasi.
+cd /d "D:\aplikasi\antrian_mpp"
+"C:\xampp\php\php.exe" artisan wa:work --seconds=55 --sleep=5 >> storage\logs\wa-work.log 2>&1

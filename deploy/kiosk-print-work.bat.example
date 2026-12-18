@@ -1,0 +1,11 @@
+@echo off
+rem Pekerja cetak struk jalur ESC/POS. Dijalankan di PC KIOSK (pasang pintasan di Startup Windows).
+rem Prasyarat di PC kiosk: PHP 7.3+ (ext intl, zlib, pdo_mysql), project ini, .env yang menunjuk
+rem ke database server (DB_HOST) dan berisi KIOSK_PRINTER_HOST (IP tetap printer) dan KIOSK_PRINTER_DRIVER=network.
+rem Uji dulu: php artisan kiosk:print-test
+rem Mulai ulang otomatis bila proses berhenti.
+cd /d C:\xampp\htdocs\antrian_mpp
+:ulang
+C:\xampp\php\php.exe artisan kiosk:print-work
+timeout /t 5 /nobreak >nul
+goto ulang

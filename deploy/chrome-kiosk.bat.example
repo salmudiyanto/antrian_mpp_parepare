@@ -1,0 +1,29 @@
+@echo off
+rem PC kiosk (Windows 11 + printer iWare XS-80 sebagai printer bawaan, kertas 80mm).
+rem Ganti ALAMAT dengan hasil "php artisan kiosk:key --show" (atau Admin > Pengaturan > Alamat kiosk).
+rem
+rem PENANDA cetak=chrome pada ALAMAT: memberi tahu aplikasi bahwa Chrome ini memakai --kiosk-printing, jadi struk
+rem dicetak oleh Chrome. Tanpa penanda, struk dicetak lewat ESC/POS (kiosk-print-work.bat). Hapus penanda
+rem bila flag --kiosk-printing dihapus dari file ini.
+rem
+rem Cetak tanpa dialog hanya jalan bila Chrome dibuka dari file ini (flag --kiosk-printing).
+rem Chrome yang dibuka dari ikon biasa SELALU menampilkan dialog cetak. Pasang pintasan file ini di Startup.
+rem Pastikan printer struk adalah printer BAWAAN Windows (bukan "Microsoft Print to PDF").
+rem
+rem Kamera AIO dipakai membaca QR pendaftaran online. Peramban hanya mengizinkan kamera di HTTPS atau localhost.
+rem Bila kiosk diakses lewat http://alamat-LAN (tanpa HTTPS), isi ORIGIN dengan alamat itu (tanpa path).
+rem --use-fake-ui-for-media-stream melewati pertanyaan izin kamera.
+rem KIOSK MEMAKAI ALAMAT IP LOKAL (LAN), bukan alamat publik, agar tetap jalan saat internet server terputus.
+rem Kamera di alamat http:// hanya diizinkan oleh flag di bawah, jadi ORIGIN WAJIB sama persis dengan alamat server
+rem (skema + IP + port, tanpa path). Gunakan IP tetap/reservasi DHCP untuk server.
+set ORIGIN=http://192.168.1.10
+set "ALAMAT=%ORIGIN%/kiosk?key=GANTI_DENGAN_KUNCI&cetak=chrome"
+
+rem Cari Chrome: instalasi semua pengguna, lalu per pengguna.
+set CHROME=C:\Program Files\Google\Chrome\Application\chrome.exe
+if not exist "%CHROME%" set CHROME=C:\Program Files (x86)\Google\Chrome\Application\chrome.exe
+if not exist "%CHROME%" set CHROME=%LOCALAPPDATA%\Google\Chrome\Application\chrome.exe
+
+rem Bila kiosk sudah terbuka, tutup dulu (Alt+F4): flag diabaikan jika profil kiosk sedang berjalan.
+
+start "" "%CHROME%" --kiosk --kiosk-printing --use-fake-ui-for-media-stream --unsafely-treat-insecure-origin-as-secure=%ORIGIN% --noerrdialogs --disable-infobars --disable-pinch --overscroll-history-navigation=0 --user-data-dir="C:\kiosk-profile" "%ALAMAT%"

@@ -1,0 +1,4 @@
+@echo off
+rem PC layar TV (HDMI). Flag autoplay agar suara panggilan berbunyi tanpa klik.
+set ALAMAT=https://antrian.contoh.go.id/tv
+start "" "C:\Program Files\Google\Chrome\Application\chrome.exe" --kiosk --autoplay-policy=no-user-gesture-required --noerrdialogs --disable-infobars --user-data-dir="C:\tv-profile" %ALAMAT%

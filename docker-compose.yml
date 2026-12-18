@@ -1,0 +1,74 @@
+# Uji lokal sebelum produksi. Panduan perintah: docker.md
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    ports:
+      - "8080:80"
+    env_file: .env.docker
+    environment:
+      TZ: Asia/Makassar
+    volumes:
+      - .:/var/www/html
+      # vendor ada di volume tersendiri: lebih cepat di Windows dan tidak bentrok dengan vendor XAMPP
+      - vendor:/var/www/html/vendor
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    # Sama dengan produksi (MariaDB 10.1.37). Bila tag ini tidak tersedia, ganti ke mariadb:10.1.
+    image: mariadb:10.1.37
+    platform: linux/amd64
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      TZ: Asia/Makassar
+    ports:
+      # 3307 agar tidak bentrok dengan MySQL XAMPP di 3306
+      - "3307:3306"
+    volumes:
+      - dbdata:/var/lib/mysql
+      - ./docker/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Kelola dan impor database lewat peramban: http://localhost:8081 (user root, sandi root)
+  phpmyadmin:
+    image: phpmyadmin:5
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: db
+      PMA_USER: root
+      PMA_PASSWORD: root
+      UPLOAD_LIMIT: 256M
+      MEMORY_LIMIT: 512M
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Pengirim WhatsApp (produksi: Task Scheduler). Nyala hanya dengan: docker compose --profile worker up -d
+  wa-worker:
+    profiles: ["worker"]
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    env_file: .env.docker
+    environment:
+      TZ: Asia/Makassar
+    volumes:
+      - .:/var/www/html
+      - vendor:/var/www/html/vendor
+    depends_on:
+      db:
+        condition: service_healthy
+    command: sh -c "while true; do php artisan wa:work --seconds=55 || true; sleep 5; done"
+
+volumes:
+  dbdata:
+  vendor:

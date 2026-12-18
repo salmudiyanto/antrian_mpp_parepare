@@ -1,0 +1,25 @@
+@echo off
+rem Uji kiosk dari PC lain ke laptop server sementara (atau di PC yang sama).
+rem
+rem 1. Isi IP laptop server pada SERVER (cek dengan: ipconfig). Tanpa http://, tanpa path.
+rem    Docker: ganti PORT menjadi 8080 dan BASEPATH dikosongkan. XAMPP: PORT=80, BASEPATH=/antrian_mpp/public
+rem 2. Kamera diblokir Chrome pada alamat http:// selain localhost. Dua flag di bawah mengizinkannya:
+rem    --unsafely-treat-insecure-origin-as-secure (alamat server dianggap aman) dan
+rem    --use-fake-ui-for-media-stream (tanpa pertanyaan izin kamera).
+rem    Flag ini HANYA berlaku bila Chrome profil ini ditutup penuh lebih dulu.
+rem 3. Cetak tanpa dialog ke printer bawaan Windows (--kiosk-printing, penanda cetak=chrome).
+rem Jendela tidak layar penuh; tekan Alt+F4 untuk menutup.
+set SERVER=192.168.1.10
+set PORT=80
+set BASEPATH=/antrian_mpp/public
+set KEY=GANTI_DENGAN_KUNCI_KIOSK
+
+set ORIGIN=http://%SERVER%:%PORT%
+set "ALAMAT=%ORIGIN%%BASEPATH%/kiosk?key=%KEY%&cetak=chrome"
+
+set CHROME=%LOCALAPPDATA%\Google\Chrome\Application\chrome.exe
+if not exist "%CHROME%" set CHROME=C:\Program Files\Google\Chrome\Application\chrome.exe
+if not exist "%CHROME%" set CHROME=C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe
+
+echo Membuka %ALAMAT%
+start "" "%CHROME%" --kiosk-printing --use-fake-ui-for-media-stream --unsafely-treat-insecure-origin-as-secure=%ORIGIN% --user-data-dir="%TEMP%\kiosk-uji" --app="%ALAMAT%"
