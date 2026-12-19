@@ -1,0 +1,102 @@
+--- a/webhook.php	2026-12-20 03:09:32.786523200 +0800
++++ b/webhook.php	2026-12-20 03:09:49.507833700 +0800
+@@ -253,6 +253,53 @@
+ }
+ 
+ // ------------------------------------------------------------------
++// Penerusan permintaan QR ke aplikasi antrean
++// ------------------------------------------------------------------
++
++/** True jika pesan berbentuk "QR <6 huruf/angka>" (permintaan QR pendaftaran antrean). */
++function permintaan_qr($pesan)
++{
++    return (bool) preg_match('/^\s*QR\s+[A-Za-z0-9]{6}\s*$/i', $pesan);
++}
++
++/**
++ * Teruskan muatan Fonnte apa adanya ke aplikasi antrean (server ke server).
++ * Aplikasi antrean yang membalas lewat antrean kirimnya sendiri; bot tidak membalas dan tidak mengubah sesi.
++ * Gagal (jaringan, batas waktu, bukan 2xx) hanya dicatat; pemohon cukup mengirim ulang pesannya.
++ */
++function teruskan_ke_antrian(array $data)
++{
++    $curl = curl_init();
++    curl_setopt_array($curl, [
++        CURLOPT_URL => ANTRIAN_WEBHOOK_URL,
++        CURLOPT_RETURNTRANSFER => true,
++        CURLOPT_POST => true,
++        CURLOPT_POSTFIELDS => json_encode($data),
++        CURLOPT_HTTPHEADER => [
++            'Content-Type: application/json',
++            'Accept: application/json',
++            'X-Webhook-Secret: ' . ANTRIAN_FORWARD_SECRET,
++        ],
++        CURLOPT_CONNECTTIMEOUT => 2,
++        CURLOPT_TIMEOUT => ANTRIAN_TIMEOUT,
++    ]);
++    $respons = curl_exec($curl);
++    $galat = curl_error($curl);
++    $kode = (int) curl_getinfo($curl, CURLINFO_HTTP_CODE);
++    curl_close($curl);
++
++    if ($respons === false) {
++        error_log('Antrian: tidak bisa meneruskan QR: ' . $galat);
++        return false;
++    }
++    if ($kode < 200 || $kode >= 300) {
++        error_log('Antrian: penerusan QR ditolak (HTTP ' . $kode . '): ' . substr($respons, 0, 200));
++        return false;
++    }
++    return true;
++}
++
++// ------------------------------------------------------------------
+ // Penerimaan pesan
+ // ------------------------------------------------------------------
+ 
+@@ -264,9 +311,6 @@
+ if (!isset($_GET['key']) || !is_string($_GET['key']) || !hash_equals(WEBHOOK_SECRET, $_GET['key'])) {
+     selesaikan(403, ['status' => false, 'alasan' => 'ditolak']);
+ }
+-if (!BOT_AKTIF) {
+-    selesaikan(200, ['status' => true, 'aksi' => 'nonaktif']);
+-}
+ 
+ // 2. Validasi dan saringan
+ $data = json_decode(file_get_contents('php://input'), true);
+@@ -292,6 +336,19 @@
+     selesaikan(200, ['status' => true, 'aksi' => 'diabaikan']);
+ }
+ 
++// 2b. Permintaan QR antrean: diteruskan ke aplikasi antrean, bot tidak membalas. Tidak ikut sakelar BOT_AKTIF.
++if (ANTRIAN_WEBHOOK_URL !== '' && ANTRIAN_FORWARD_SECRET !== '' && permintaan_qr($pesan)) {
++    if (DRY_RUN) {
++        selesaikan(200, ['status' => true, 'aksi' => 'diteruskan', 'dry_run' => true]);
++    }
++    $ok = teruskan_ke_antrian($data);
++    selesaikan(200, ['status' => true, 'aksi' => $ok ? 'diteruskan' : 'gagal_diteruskan']);
++}
++
++if (!BOT_AKTIF) {
++    selesaikan(200, ['status' => true, 'aksi' => 'nonaktif']);
++}
++
+ $cmd = strtolower(trim($pesan, " \t\r\n*_.![]()"));
+ $menu = require __DIR__ . '/data_menu.php';
+ 
+--- a/config.php	2026-12-20 03:09:32.840742100 +0800
++++ b/config.php	2026-12-20 03:09:49.098732900 +0800
+@@ -23,6 +23,13 @@
+ define('FONNTE_API_URL', env_nilai('FONNTE_API_URL', 'https://api.fonnte.com/send'));
+ define('WEBHOOK_SECRET', env_nilai('WEBHOOK_SECRET'));
+ 
++// Pesan "QR <kode>" (permintaan QR antrean) tidak dibalas bot, tetapi diteruskan ke aplikasi antrean MPP.
++// ANTRIAN_WEBHOOK_URL: alamat internal aplikasi antrean, mis. http://localhost/antrian/wa/webhook
++// ANTRIAN_FORWARD_SECRET: sama dengan WA_WEBHOOK_SECRET di .env aplikasi antrean. Kosongkan salah satunya untuk mematikan penerusan.
++define('ANTRIAN_WEBHOOK_URL', env_nilai('ANTRIAN_WEBHOOK_URL'));
++define('ANTRIAN_FORWARD_SECRET', env_nilai('ANTRIAN_FORWARD_SECRET'));
++define('ANTRIAN_TIMEOUT', 3); // detik; gagal tidak mengganggu bot
++
+ // Sakelar darurat: isi BOT_AKTIF=0 untuk mematikan bot seketika.
+ define('BOT_AKTIF', env_nilai('BOT_AKTIF', '1') !== '0');
+ // Mode uji: isi DRY_RUN=1 agar tidak ada pesan yang dikirim.
