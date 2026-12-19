@@ -101,6 +101,24 @@ class PemohonController extends Controller
         ]);
     }
 
+    /**
+     * Gambar QR (PNG) untuk dikirim lewat WhatsApp; diunduh gateway dari internet, jadi tanpa login: token 32 karakter
+     * adalah pengamannya. Hanya selama QR berlaku (belum dipakai dan belum kedaluwarsa); tidak memuat data pribadi.
+     */
+    public function qrPng($token)
+    {
+        $reg = OnlineRegistration::where('token', $token)->firstOrFail();
+        if ($reg->status !== OnlineRegistration::STATUS_REGISTERED || $reg->isExpired() || $reg->queue_date->format('Y-m-d') !== now()->toDateString()) {
+            abort(404);
+        }
+
+        return response(Qr::png($reg->qrPayload()), 200, [
+            'Content-Type' => 'image/png',
+            'Cache-Control' => 'no-store, private',
+            'Content-Disposition' => 'inline; filename="qr-antrean.png"',
+        ]);
+    }
+
     /** Kirim ulang QR ke WhatsApp. Hanya bila pemilik nomor sudah pernah mengirim kodenya dan jatah (3) masih ada. */
     public function kirimUlang($token)
     {
