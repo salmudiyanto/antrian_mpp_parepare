@@ -26,6 +26,7 @@ class DemoDataSeeder extends Seeder
                 ['code' => $code],
                 [
                     'name' => 'Layanan ' . $code . ' (contoh)',
+                    'short_name' => 'Layanan ' . $code,
                     'priority_ratio' => 3,
                     'sort_order' => $i + 1,
                     'is_active' => true,

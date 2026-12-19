@@ -152,4 +152,12 @@ class TvTest extends TestCase
         $this->assertCount(1, $d['announcements']['items']);
         $this->assertSame('Tayang', $d['announcements']['items'][0]['title']);
     }
+
+    public function test_kartu_tv_memakai_singkatan_atau_nama_lengkap_bila_kosong()
+    {
+        $this->assertSame('Layanan A', $this->getJson('/tv/data')->json('cells.0.short'));
+        $this->service->update(['short_name' => 'LYN A']);
+        \Illuminate\Support\Facades\Cache::flush();
+        $this->assertSame('LYN A', $this->getJson('/tv/data')->json('cells.0.short'));
+    }
 }

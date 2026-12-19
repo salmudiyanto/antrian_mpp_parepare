@@ -12,6 +12,10 @@
         <input id="name" name="name" class="input" maxlength="100" value="{{ old('name', isset($service) ? $service->name : '') }}" required>
     </div>
     <div class="field">
+        <label for="short_name">Singkatan (maks. 14, tampil di layar TV)</label>
+        <input id="short_name" name="short_name" class="input" maxlength="14" value="{{ old('short_name', isset($service) ? $service->short_name : '') }}" required>
+    </div>
+    <div class="field">
         <label for="priority_ratio">Rasio prioritas</label>
         <input id="priority_ratio" name="priority_ratio" type="number" min="1" max="10" class="input" value="{{ old('priority_ratio', isset($service) ? $service->priority_ratio : 3) }}" required>
     </div>

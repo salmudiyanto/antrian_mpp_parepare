@@ -138,6 +138,7 @@ class ServiceController extends Controller
     {
         return [
             'name' => 'required|string|max:100',
+            'short_name' => 'required|string|max:14',
             'description' => 'nullable|string|max:1000',
             'requirements' => 'nullable|string|max:2000',
             'priority_ratio' => 'required|integer|min:1|max:10',
@@ -151,6 +152,8 @@ class ServiceController extends Controller
             'code.regex' => 'Kode layanan 1-2 huruf kapital (A-Z).',
             'code.unique' => 'Kode layanan ini sudah dipakai.',
             'name.required' => 'Nama layanan wajib diisi.',
+            'short_name.required' => 'Singkatan wajib diisi (maks. 14 karakter, tampil di kartu layar TV).',
+            'short_name.max' => 'Singkatan maksimal 14 karakter.',
             'priority_ratio.required' => 'Isi rasio prioritas (angka 1-10).',
         ];
     }
@@ -159,6 +162,7 @@ class ServiceController extends Controller
     {
         return [
             'name' => trim($data['name']),
+            'short_name' => trim($data['short_name']),
             'description' => isset($data['description']) ? trim($data['description']) ?: null : null,
             'requirements' => isset($data['requirements']) ? trim($data['requirements']) ?: null : null,
             'priority_ratio' => (int) $data['priority_ratio'],

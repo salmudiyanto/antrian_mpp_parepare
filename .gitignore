@@ -30,3 +30,4 @@ yarn-error.log
 # Dokumen markdown tidak ikut repo
 *.md
 /deploy/chrome-kios-dan-tv.bat
+/deploy/perbarui-server.bat

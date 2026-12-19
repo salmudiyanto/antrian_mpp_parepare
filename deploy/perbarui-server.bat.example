@@ -1,0 +1,64 @@
+@echo off
+rem Perbarui aplikasi di SERVER setelah ada rilis baru: tarik kode, pasang paket, migrasi, bersihkan cache.
+rem Salin menjadi perbarui-server.bat (sudah di .gitignore), sesuaikan PHP dan COMPOSER, lalu jalankan di server.
+rem Jalankan dari mana saja: skrip pindah ke folder aplikasi (satu tingkat di atas folder deploy).
+rem
+rem Urutan penting: cache config dibersihkan SEBELUM dibuat ulang, dan .env wajib ada. Tanpa .env Laravel memakai
+rem nilai bawaan (database "forge", pengguna kosong) dan semua halaman yang memakai database menjadi error 500.
+rem Skrip TIDAK menyentuh .env dan TIDAK menjalankan seeder (seeder menimpa data; jalankan sendiri bila perlu).
+
+set PHP=D:\xampp\php\php.exe
+set COMPOSER=composer
+
+cd /d "%~dp0.."
+echo Folder aplikasi: %CD%
+
+if not exist ".env" (
+    echo GAGAL: berkas .env tidak ada di %CD%. Salin dari cadangan atau .env.example lalu isi DB_* dan APP_KEY.
+    exit /b 1
+)
+
+echo.
+echo [1/6] Menarik kode terbaru...
+for /f %%H in ('git hash-object composer.lock') do set LOCK_LAMA=%%H
+git pull origin main
+if errorlevel 1 (
+    echo GAGAL: git pull. Selesaikan konflik atau perubahan lokal dulu, lalu ulangi.
+    exit /b 1
+)
+for /f %%H in ('git hash-object composer.lock') do set LOCK_BARU=%%H
+
+echo.
+echo [2/6] Paket Composer...
+if not "%LOCK_LAMA%"=="%LOCK_BARU%" (
+    call %COMPOSER% install --no-dev --optimize-autoloader
+    if errorlevel 1 ( echo GAGAL: composer install. & exit /b 1 )
+) else (
+    echo composer.lock tidak berubah, dilewati.
+)
+
+echo.
+echo [3/6] Membersihkan cache lama...
+"%PHP%" artisan config:clear
+"%PHP%" artisan route:clear
+"%PHP%" artisan view:clear
+"%PHP%" artisan cache:clear
+
+echo.
+echo [4/6] Migrasi database...
+"%PHP%" artisan migrate --force
+if errorlevel 1 ( echo GAGAL: migrasi. Cek koneksi database di .env. & exit /b 1 )
+
+echo.
+echo [5/6] Membuat cache config...
+"%PHP%" artisan config:cache
+if errorlevel 1 ( echo GAGAL: config:cache. & exit /b 1 )
+
+echo.
+echo [6/6] Pemeriksaan: database yang dipakai aplikasi
+"%PHP%" artisan tinker --execute="echo config('database.connections.mysql.database') . PHP_EOL;"
+echo Bila yang tampil "forge" atau kosong, .env tidak terbaca: periksa lokasi dan isi .env, lalu jalankan config:clear.
+
+echo.
+echo Selesai. Muat ulang halaman TV (Ctrl+F5) agar memakai berkas terbaru.
+exit /b 0
