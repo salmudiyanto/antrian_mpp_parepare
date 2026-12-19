@@ -45,7 +45,7 @@ class QueueConcurrencyCheck extends Command
             ]);
         }
         for ($i = 1; $i <= $workers; $i++) {
-            Counter::create(['service_id' => $service->id, 'number' => $i, 'name' => 'Loket ' . $i, 'is_active' => true]);
+            Counter::create(['service_id' => $service->id, 'number' => $i, 'name' => 'Meja ' . $i, 'is_active' => true]);
             $u = User::create([
                 'name' => 'Sim ' . $i, 'username' => 'sim' . $i, 'password' => Hash::make('x'),
                 'role' => User::ROLE_OPERATOR, 'is_active' => true,

@@ -98,7 +98,7 @@ class MonitorController extends Controller
     protected function reasons()
     {
         return [
-            'ISTIRAHAT' => 'Istirahat', 'KELUAR_LOKET' => 'Keluar loket sebentar', 'KUOTA_PENUH' => 'Kuota hari ini penuh',
+            'ISTIRAHAT' => 'Istirahat', 'KELUAR_LOKET' => 'Keluar meja sebentar', 'KUOTA_PENUH' => 'Kuota hari ini penuh',
             'KENDALA_SISTEM' => 'Kendala sistem', 'LAINNYA' => 'Lainnya',
         ];
     }

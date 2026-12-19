@@ -9,20 +9,20 @@ use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Siapa duduk di loket mana. UNIQUE pada active_counter_key dan active_user_key menjamin
- * paling banyak satu sesi aktif per loket dan per petugas, tanpa partial index (MariaDB 10.1).
+ * Siapa duduk di meja mana. UNIQUE pada active_counter_key dan active_user_key menjamin
+ * paling banyak satu sesi aktif per meja dan per petugas, tanpa partial index (MariaDB 10.1).
  */
 class CounterSessions
 {
     public function start(User $user, Counter $counter)
     {
         if (!$user->isOperator() || !$user->is_active) {
-            throw new QueueException('NOT_OPERATOR', 'Hanya petugas loket aktif yang bisa memilih loket.');
+            throw new QueueException('NOT_OPERATOR', 'Hanya petugas loket aktif yang bisa memilih meja.');
         }
 
         $service = $counter->service;
         if (!$counter->is_active || !$service->is_active) {
-            throw new QueueException('COUNTER_INACTIVE', 'Loket ini tidak aktif.');
+            throw new QueueException('COUNTER_INACTIVE', 'Meja ini tidak aktif.');
         }
 
         if (!$user->isAssignedTo($service)) {
@@ -53,7 +53,7 @@ class CounterSessions
             });
         } catch (QueryException $e) {
             if ((string) $e->getCode() === '23000') {
-                throw new QueueException('COUNTER_TAKEN', 'Loket ini sedang dipakai petugas lain.');
+                throw new QueueException('COUNTER_TAKEN', 'Meja ini sedang dipakai petugas lain.');
             }
             throw $e;
         }

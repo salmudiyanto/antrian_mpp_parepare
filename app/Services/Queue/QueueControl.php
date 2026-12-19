@@ -10,7 +10,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Tutup/Buka Nomor (penerbitan) per layanan dan Tutup/Buka Loket, beserta log audit.
+ * Tutup/Buka Nomor (penerbitan) per layanan dan Tutup/Buka Meja, beserta log audit.
  * Petugas hanya untuk layanannya; admin boleh mana pun. Layanan yang ditutup admin hanya bisa dibuka admin.
  */
 class QueueControl
@@ -77,7 +77,7 @@ class QueueControl
                 ->whereIn('status', [Ticket::STATUS_CALLED, Ticket::STATUS_SERVING])
                 ->first();
             if ($busy) {
-                throw new QueueException('COUNTER_BUSY', 'Selesaikan atau lewati ' . $busy->ticket_number . ' sebelum menutup loket.');
+                throw new QueueException('COUNTER_BUSY', 'Selesaikan atau lewati ' . $busy->ticket_number . ' sebelum menutup meja.');
             }
 
             $now = now()->toDateTimeString();
@@ -109,7 +109,7 @@ class QueueControl
         DayState::withLock($service->id, $date, function () use ($user, $service, $counter, $date) {
             $row = DB::table('counter_day_state')->where('counter_id', $counter->id)->where('queue_date', $date)->first();
             if (!$row || !$row->is_closed) {
-                throw new QueueException('ALREADY_OPEN', 'Loket ini sudah terbuka.');
+                throw new QueueException('ALREADY_OPEN', 'Meja ini sudah terbuka.');
             }
 
             DB::table('counter_day_state')->where('counter_id', $counter->id)->where('queue_date', $date)->update([
@@ -148,7 +148,7 @@ class QueueControl
     {
         $labels = [
             'ISTIRAHAT' => 'Istirahat',
-            'KELUAR_LOKET' => 'Keluar loket sebentar',
+            'KELUAR_LOKET' => 'Keluar meja sebentar',
             'KUOTA_PENUH' => 'Kuota hari ini penuh',
             'KENDALA_SISTEM' => 'Kendala sistem',
             'LAINNYA' => 'Lainnya',

@@ -30,7 +30,7 @@ class WaMessages
 
     public static function called(Ticket $ticket, Counter $counter)
     {
-        $body = "Nomor {$ticket->ticket_number} dipanggil. Silakan menuju {$counter->name}.";
+        $body = "Nomor {$ticket->ticket_number} dipanggil. Silakan menuju {$counter->label}.";
 
         static::queue($ticket, 'CALLED', $body);
     }

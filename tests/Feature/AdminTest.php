@@ -129,7 +129,7 @@ class AdminTest extends TestCase
     {
         $this->actingAs($this->admin)->post('/admin/layanan/' . $this->service->id . '/loket', [])->assertSessionHas('info');
         $c = Counter::first();
-        $this->assertSame('Loket 1', $c->name);
+        $this->assertSame('Meja 1', $c->name);
         $this->assertSame(1, (int) $c->number);
 
         $op = User::create(['name' => 'O', 'username' => 'o', 'password' => Hash::make('x'), 'role' => 'operator', 'is_active' => true]);

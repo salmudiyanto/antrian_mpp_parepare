@@ -16,37 +16,34 @@
         <div class="tv-clock"><span id="tv-date"></span><strong id="tv-time">--.--</strong></div>
     </header>
     <div class="tv-main">
-        <section class="tv-left" aria-label="Pengumuman">
-            <div class="tv-media" id="media">
-                <div class="tv-media-empty" id="media-empty">
-                    <strong>Area pengumuman</strong>
-                    <span>Gambar atau video yang diunggah admin tampil di sini.</span>
-                    <small>Tunggu nomor Anda dipanggil di layar ini.</small>
+        <div class="tv-top">
+            <section class="tv-left" aria-label="Pengumuman">
+                <div class="tv-media" id="media">
+                    <div class="tv-media-empty" id="media-empty"></div>
                 </div>
-            </div>
-            <div class="tv-caption" id="caption" hidden>
-                <strong id="cap-title"></strong>
-                <span id="cap-text"></span>
-            </div>
-        </section>
+                <div class="tv-caption" id="caption" hidden>
+                    <strong id="cap-title"></strong>
+                </div>
+            </section>
 
-        <section class="tv-right">
-            <div class="tv-call" id="call" aria-live="polite">
-                <h1>Sedang dipanggil</h1>
-                <div class="tv-call-empty" id="call-empty">Belum ada panggilan.</div>
-                <div class="tv-call-main" id="call-main" hidden>
-                    <span class="ticket-number tv-call-no" id="call-no"></span>
-                    <span class="tv-call-svc" id="call-svc"></span>
-                    <div class="tv-call-row">
-                        <span class="tv-call-where" id="call-where"></span>
-                        <span class="tv-prio" id="call-prio" hidden><span class="tv-star" aria-hidden="true">&#9733;</span> Prioritas</span>
+            <section class="tv-right">
+                <div class="tv-call" id="call" aria-live="polite">
+                    <h1>Sedang dipanggil</h1>
+                    <div class="tv-call-empty" id="call-empty">Belum ada panggilan.</div>
+                    <div class="tv-call-main" id="call-main" hidden>
+                        <span class="ticket-number tv-call-no" id="call-no"></span>
+                        <span class="tv-call-svc" id="call-svc"></span>
+                        <div class="tv-call-row">
+                            <span class="tv-call-where" id="call-where"></span>
+                            <span class="tv-prio" id="call-prio" hidden><span class="tv-star" aria-hidden="true">&#9733;</span> Prioritas</span>
+                        </div>
                     </div>
+                    <ul class="tv-call-more" id="call-more"></ul>
                 </div>
-                <ul class="tv-call-more" id="call-more"></ul>
-            </div>
+            </section>
+        </div>
 
-            <div class="tv-cells" id="cells" aria-label="Status layanan"></div>
-        </section>
+        <div class="tv-cells" id="cells" aria-label="Status loket"></div>
     </div>
 
     <div class="tv-ticker" aria-label="Informasi">

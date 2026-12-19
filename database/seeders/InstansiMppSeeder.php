@@ -56,7 +56,7 @@ class InstansiMppSeeder extends Seeder
             }
 
             if (!Counter::query()->where('service_id', $service->id)->exists()) {
-                Counter::query()->create(['service_id' => $service->id, 'number' => 1, 'name' => 'Loket 1', 'is_active' => true]);
+                Counter::query()->create(['service_id' => $service->id, 'number' => 1, 'name' => 'Meja 1', 'is_active' => true]);
             }
 
             // Senin-Kamis 08:00-16:00, Jumat 08:00-16:30; BPJS Kesehatan (O) 08:00-12:00 tiap hari kerja. Tanpa istirahat.

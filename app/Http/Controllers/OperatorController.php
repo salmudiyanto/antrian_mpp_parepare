@@ -34,8 +34,8 @@ class OperatorController extends Controller
     }
 
     /**
-     * Keadaan panel untuk satu sesi loket. Dipakai render awal dan polling, jadi tombol
-     * "Panggil berikutnya" selalu mengikuti keadaan terbaru (antrean baru, jeda, loket ditutup).
+     * Keadaan panel untuk satu sesi meja. Dipakai render awal dan polling, jadi tombol
+     * "Panggil berikutnya" selalu mengikuti keadaan terbaru (antrean baru, jeda, meja ditutup).
      */
     protected function panel($session)
     {
@@ -56,7 +56,7 @@ class OperatorController extends Controller
         if ($current) {
             $hint = 'Selesaikan atau lewati ' . $current->ticket_number . ' dulu.';
         } elseif ($counterClosed) {
-            $hint = 'Buka loket untuk memanggil.';
+            $hint = 'Buka meja untuk memanggil.';
         } elseif ($onBreak) {
             $hint = 'Aktif lagi pukul ' . $breakEnd . '.';
         } elseif ($lists['waitingTotal'] === 0) {
@@ -112,7 +112,7 @@ class OperatorController extends Controller
     {
         return $this->act(function () use ($request) {
             if ($this->activeTicket($request)) {
-                throw new QueueException('COUNTER_BUSY', 'Selesaikan atau lewati tiket yang sedang aktif sebelum berganti loket.');
+                throw new QueueException('COUNTER_BUSY', 'Selesaikan atau lewati tiket yang sedang aktif sebelum berganti meja.');
             }
             (new CounterSessions())->end($request->user());
         });
@@ -215,7 +215,7 @@ class OperatorController extends Controller
             $s = $this->session($request);
             (new QueueControl())->closeCounter($request->user(), $s->counter, $request->input('reason'), $request->input('note'));
 
-            return 'Loket ditutup.';
+            return 'Meja ditutup.';
         });
     }
 
@@ -225,7 +225,7 @@ class OperatorController extends Controller
             $s = $this->session($request);
             (new QueueControl())->openCounter($request->user(), $s->counter);
 
-            return 'Loket dibuka.';
+            return 'Meja dibuka.';
         });
     }
 
@@ -247,7 +247,7 @@ class OperatorController extends Controller
     {
         $session = (new CounterSessions())->active($request->user());
         if (!$session) {
-            throw new QueueException('NO_SESSION', 'Pilih loket Anda terlebih dulu.');
+            throw new QueueException('NO_SESSION', 'Pilih meja Anda terlebih dulu.');
         }
 
         return $session;
@@ -279,7 +279,7 @@ class OperatorController extends Controller
     {
         return [
             'ISTIRAHAT' => 'Istirahat',
-            'KELUAR_LOKET' => 'Keluar loket sebentar',
+            'KELUAR_LOKET' => 'Keluar meja sebentar',
             'KUOTA_PENUH' => 'Kuota hari ini penuh',
             'KENDALA_SISTEM' => 'Kendala sistem',
             'LAINNYA' => 'Lainnya',

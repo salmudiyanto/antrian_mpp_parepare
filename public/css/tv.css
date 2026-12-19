@@ -1,90 +1,98 @@
-/* Layar TV ruang tunggu, 1920x1080. 1rem = 16px pada lebar 1920; semua ukuran ikut lebar layar. */
+/* Layar TV ruang tunggu. Satu halaman, dua ukuran otomatis:
+   - lebar > 1280 px (Full HD, TV penampil): 1rem = 16px pada lebar 1920;
+   - lebar <= 1280 px (mis. 1024x768, TV pemanggil): huruf diperbesar agar terbaca dari ruang tunggu.
+   Semua ukuran memakai rem, jadi mengikuti lebar layar. Tinggi layar dibagi oleh flex/grid. */
 html { font-size: calc(100vw / 120); }
 body.tv { margin: 0; height: 100vh; overflow: hidden; background: var(--color-tv-bg); color: #FFFFFF; font-family: var(--font-ui); font-size: 1rem; display: flex; flex-direction: column; }
 .tv h1, .tv h2 { font-family: var(--font-display); margin: 0; font-weight: 600; }
-.tv-bar { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 2rem; height: 4.5rem; background: transparent; }
+
+.tv-bar { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 2rem; height: 4.5rem; }
 .tv-bar h2 { font-size: 1.5rem; }
+.tv-title { display: flex; align-items: center; gap: 0.75rem; margin: 0; }
 .tv-clock { display: flex; align-items: center; gap: 1.25rem; }
 .tv-clock span { font-size: 1.1rem; color: #C9D6DE; }
 .tv-clock strong { font-family: var(--font-display); font-size: 2.25rem; font-variant-numeric: tabular-nums; }
-.tv-main { flex: 1; min-height: 0; display: grid; grid-template-columns: 1180fr 660fr; gap: 2rem; padding: 1.25rem 2rem 1.25rem; }
 
-.tv-left { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
-.tv-media { position: relative; width: 100%; aspect-ratio: 16 / 9; background: var(--color-tv-panel); border: 0; border-radius: var(--radius-lg); overflow: hidden; }
+/* Bagian tengah: baris atas (pengumuman + panggilan) dan baris bawah (kartu loket selebar layar). */
+.tv-main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 1rem; padding: 0.75rem 2rem 1rem; }
+.tv-top { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: 3fr 2fr; gap: 1.5rem; }
+
+.tv-left { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; min-height: 0; }
+.tv-media { position: relative; flex: 1; min-height: 0; background: var(--color-tv-panel); border-radius: var(--radius-lg); overflow: hidden; }
 .tv-media img, .tv-media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-.tv-media-empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.75rem; text-align: center; padding: 3rem; }
-.tv-media-empty strong { font-family: var(--font-display); font-size: 2.5rem; }
-.tv-media-empty span { font-size: 1.5rem; }
-.tv-media-empty small { font-size: 1.1rem; color: #9DB2BF; }
-.tv-caption { display: flex; flex-direction: column; gap: 0.25rem; }
-.tv-caption strong { font-family: var(--font-display); font-size: 2rem; }
-.tv-caption span { font-size: 1.5rem; color: #C9D6DE; }
+.tv-caption { flex: none; }
+.tv-caption strong { display: block; font-family: var(--font-display); font-size: 1.75rem; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-.tv-right { display: flex; flex-direction: column; gap: 1.5rem; min-width: 0; min-height: 0; }
-.tv-call { background: var(--color-tv-panel); border: 0; border-radius: var(--radius-lg); padding: 1.25rem 2rem; transition: border-color var(--motion-called); }
-.tv-call h1 { font-size: 1.75rem; }
-
+.tv-right { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.tv-call { flex: 1; min-height: 0; overflow: hidden; background: var(--color-tv-panel); border-radius: var(--radius-lg); padding: 1rem 1.5rem; display: flex; flex-direction: column; }
+.tv-call h1 { font-size: 2rem; }
 .tv-call.is-active .tv-call-no { color: var(--color-lampu); }
 .tv-call-empty { font-size: 1.75rem; margin-top: 1rem; color: #C9D6DE; }
-.tv-call-main { display: flex; flex-direction: column; margin-top: 0.5rem; }
-.tv-call-no { color: var(--color-lampu); font-size: 8rem; line-height: 1; }
-.tv-call-where { font-family: var(--font-display); font-size: 2.5rem; font-weight: 700; }
-.tv-call-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-top: 0.5rem; }
-.tv-prio { display: inline-flex; align-items: center; gap: 0.5rem; background: var(--color-ink); color: #FFFFFF; font-size: 1.25rem; font-weight: 600; padding: 0.4rem 1rem; border-radius: var(--radius-sm); }
+.tv-call-main { display: flex; flex-direction: column; margin-top: 0.25rem; }
+.tv-call-no { color: var(--color-lampu); font-size: 10rem; line-height: 1; }
+.tv-call-svc { font-size: 1.8rem; color: #C9D6DE; }
+.tv-call-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-top: 0.25rem; }
+.tv-call-where { font-family: var(--font-display); font-size: 3rem; font-weight: 700; }
+.tv-prio { display: inline-flex; align-items: center; gap: 0.4rem; background: var(--color-ink); color: #FFFFFF; font-size: 1.25rem; font-weight: 600; padding: 0.3rem 0.8rem; border-radius: var(--radius-sm); }
 .tv-star { color: var(--color-lampu); }
-.tv-call-svc { font-size: 1.5rem; color: #C9D6DE; }
-.tv-call-more { list-style: none; margin: 0.5rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.1rem; font-size: 1.25rem; }
-.tv-call-more li { display: flex; justify-content: space-between; border-top: 1px solid #3F6479; padding-top: 0.25rem; }
-.tv-call-more .num { font-size: 1.25rem; }
+.tv-call-more { list-style: none; margin: 0.75rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.2rem; font-size: 1.75rem; }
+.tv-call-more li { display: flex; justify-content: space-between; gap: 0.5rem; border-top: 1px solid var(--color-tv-line); padding-top: 0.2rem; }
+.tv-call-more .num { font-size: 1.75rem; }
 
-.tv-cells { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 0.75rem; align-content: stretch; }
-.tv-cell { display: grid; grid-template-columns: 6.5rem 1fr; grid-template-rows: auto auto; column-gap: 0.75rem; align-items: center; padding: 0.2rem 0.75rem; background: var(--color-tv-panel); border: 1px solid transparent; border-radius: var(--radius-sm); min-height: 0; overflow: hidden; }
-.tv-cell-code { grid-row: 1 / 3; font-family: var(--font-display); font-weight: 700; font-size: 1.9rem; line-height: 1; text-align: center; white-space: nowrap; }
-.tv-cell-code small { display: inline; font-family: var(--font-body, inherit); font-weight: 400; font-size: 0.85rem; color: #C9D6DE; margin-right: 0.2rem; }
-.tv-cell-word { font-size: 0.9rem; line-height: 1.1; color: #C9D6DE; align-self: end; }
-.tv-cell-no { font-size: 1.5rem; font-weight: 700; line-height: 1; align-self: start; }
-.tv-cell.is-off { background: transparent; border-color: #9DB2BF; color: #9DB2BF; }
-.tv-cell.is-break .tv-cell-word { color: #FFD66B; }
+/* Kartu loket: 5 kolom x 3 baris. Baris 1 = "Loket N" + nomor, baris 2 = singkatan, baris 3 = status. */
+.tv-cells { flex: none; height: 36%; min-height: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
+.tv-cell { display: grid; grid-template-columns: 1fr auto; grid-template-rows: 1fr 1fr 1fr; align-items: center; column-gap: 0.5rem; padding: 0.3rem 0.8rem; min-width: 0; min-height: 0; overflow: hidden;
+    background: var(--color-tv-panel); border: 2px solid var(--color-tv-line); border-radius: var(--radius-sm); line-height: 1.05; }
+.tv-cell-code { grid-column: 1; grid-row: 1; font-family: var(--font-display); font-weight: 700; font-size: 2.1rem; white-space: nowrap; }
+.tv-cell-no { grid-column: 2; grid-row: 1 / 3; align-self: center; font-size: 2.8rem; font-weight: 700; white-space: nowrap; }
+.tv-cell-name { grid-column: 1; grid-row: 2; font-size: 1.5rem; color: #DCE6EC; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tv-cell-word { grid-column: 1 / 3; grid-row: 3; font-size: 1.45rem; font-weight: 600; white-space: nowrap; }
+
+.tv-cell.is-serving { background: var(--color-tv-serving-bg); border-color: var(--color-tv-serving-line); }
+.tv-cell.is-off { background: var(--color-tv-off-bg); border-color: var(--color-tv-off-line); color: var(--color-tv-off-text); }
+.tv-cell.is-off .tv-cell-name { color: var(--color-tv-off-text); }
+.tv-cell.is-break { background: var(--color-tv-break-bg); border-color: var(--color-tv-break-line); color: var(--color-tv-break-text); }
+.tv-cell.is-break .tv-cell-name { color: var(--color-tv-break-text); }
+
+/* Penanda panggilan baru: menyala sekali, bukan berulang. */
+.tv-cell.is-new { animation: tv-flash 2.4s ease-out 1; }
+@keyframes tv-flash {
+    0%, 30%, 60% { box-shadow: 0 0 0 0.4rem rgba(255, 255, 255, 0.85); }
+    15%, 45%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
+}
 
 /* Satu-satunya gerak yang berulang: teks berjalan. */
 .tv-ticker { flex: none; height: 4.5rem; background: var(--color-laut); overflow: hidden; display: flex; align-items: center; }
 .tv-ticker-track { white-space: nowrap; font-size: 1.75rem; padding-left: 100%; animation: tv-run var(--run-seconds, 40s) linear infinite; }
 @keyframes tv-run { to { transform: translateX(-100%); } }
-@media (prefers-reduced-motion: reduce) { .tv-ticker-track { animation: none; padding-left: 2rem; } }
+@media (prefers-reduced-motion: reduce) {
+    .tv-ticker-track { animation: none; padding-left: 2rem; }
+    .tv-cell.is-new { animation: none; }
+}
 
 .tv-sound { position: fixed; right: 1rem; bottom: 4.5rem; background: var(--color-warn-bg); color: var(--color-warn); padding: 0.5rem 1rem; border-radius: var(--radius-sm); font-weight: 600; font-size: 1.25rem; }
 
-.tv-title { display: flex; align-items: center; gap: 0.75rem; margin: 0; }
-
-/* Layar sempit (mis. 1024 px): huruf diperbesar agar terbaca dari ruang tunggu; kolom kanan dilebarkan. */
+/* Layar sempit (mis. 1024 px): skala huruf lebih besar agar terbaca dari ruang tunggu. */
 @media (max-width: 1280px) {
     html { font-size: calc(100vw / 80); }
-    .tv-main { grid-template-columns: 11fr 10fr; gap: 1.25rem; padding: 0.75rem 1.25rem; }
-    .tv-bar { padding: 0 1.25rem; height: 3.75rem; }
+    .tv-bar { padding: 0 1.25rem; height: 3.5rem; }
     .tv-bar h2 { font-size: 1.3rem; }
-    .tv-call { padding: 1rem 1.25rem; }
-    .tv-call-no { font-size: 6rem; }
-    .tv-call-where { font-size: 1.9rem; }
-    .tv-call-svc { font-size: 1.2rem; }
-    .tv-right { gap: 1rem; }
-    .tv-cells { gap: 0.5rem; }
-    .tv-cell { grid-template-columns: 6rem 1fr; padding: 0.15rem 0.5rem; column-gap: 0.5rem; }
+    .tv-main { gap: 0.6rem; padding: 0.5rem 1.25rem 0.75rem; }
+    .tv-top { gap: 1rem; }
+    .tv-call { padding: 0.75rem 1.1rem; }
+    .tv-call h1 { font-size: 1.3rem; }
+    .tv-call-no { font-size: 7.5rem; }
+    .tv-call-svc { font-size: 1.4rem; }
+    .tv-call-where { font-size: 2rem; }
+    .tv-prio { font-size: 1.1rem; }
+    .tv-call-more { font-size: 1.15rem; }
+    .tv-call-more .num { font-size: 1.15rem; }
+    .tv-caption strong { font-size: 1.5rem; }
+    .tv-cells { height: 36%; gap: 0.5rem; }
+    .tv-cell { padding: 0.25rem 0.6rem; border-width: 2px; }
     .tv-cell-code { font-size: 1.6rem; }
-    .tv-cell-code small { font-size: 0.8rem; }
-    .tv-cell-word { font-size: 0.95rem; }
-    .tv-cell-no { font-size: 1.35rem; }
-    .tv-ticker { height: 3.5rem; }
+    .tv-cell-no { font-size: 1.7rem; }
+    .tv-cell-name, .tv-cell-word { font-size: 1.3rem; }
+    .tv-ticker { height: 3.25rem; }
     .tv-ticker-track { font-size: 1.5rem; }
-}
-@media (max-width: 1280px) and (max-height: 640px) {
-    .tv-call { padding: 0.6rem 1.25rem; }
-    .tv-call h1 { font-size: 1.2rem; }
-    .tv-call-no { font-size: 4rem; }
-    .tv-call-where { font-size: 1.5rem; }
-    .tv-call-svc { font-size: 1rem; }
-    .tv-prio { font-size: 1rem; padding: 0.2rem 0.6rem; }
-    .tv-right { gap: 0.5rem; }
-    .tv-bar { height: 3rem; }
-    .tv-cell-word { font-size: 0.8rem; }
-    .tv-cell-no { font-size: 1.1rem; }
 }

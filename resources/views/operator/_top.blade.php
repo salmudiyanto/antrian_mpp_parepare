@@ -1,6 +1,6 @@
 <header class="topbar">
     @isset($counter)
-        <span class="brand"><img class="logo-mark" src="{{ asset('img/logo-mark.png') }}" width="34" height="34" alt=""><span>Layanan {{ $service->code }} · {{ $service->name }} · {{ $counter->name }}</span></span>
+        <span class="brand"><img class="logo-mark" src="{{ asset('img/logo-mark.png') }}" width="34" height="34" alt=""><span>{{ $counter->label }} · {{ $service->name }} ({{ $service->code }})</span></span>
     @else
         <span class="brand"><img class="logo-mark" src="{{ asset('img/logo-mark.png') }}" width="34" height="34" alt=""><span>Antrean MPP Parepare</span></span>
     @endisset

@@ -14,7 +14,7 @@
 <div class="card ad-table-wrap">
 <table class="ad-table">
     <thead><tr>
-        <th>Layanan</th><th>Status</th><th class="r">Menunggu</th><th class="r">Sedang dilayani</th><th class="r">Selesai</th><th class="r">Loket aktif</th><th>Nomor</th>
+        <th>Layanan</th><th>Status</th><th class="r">Menunggu</th><th class="r">Sedang dilayani</th><th class="r">Selesai</th><th class="r">Meja aktif</th><th>Nomor</th>
     </tr></thead>
     <tbody>
     @forelse ($rows as $r)

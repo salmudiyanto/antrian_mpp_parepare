@@ -1,5 +1,5 @@
 @extends('layouts.base')
-@section('title', 'Operator · ' . $counter->name . ' · Antrean MPP Parepare')
+@section('title', 'Operator · ' . $counter->label . ' · Antrean MPP Parepare')
 @section('body')
 @include('operator._top')
 
@@ -12,9 +12,9 @@
                 <span class="chip chip-ok">Nomor dibuka</span>
             @endif
             @if ($counterClosed)
-                <span class="chip chip-bad">Loket ditutup</span>
+                <span class="chip chip-bad">Meja ditutup</span>
             @else
-                <span class="chip chip-ok">Loket aktif</span>
+                <span class="chip chip-ok">Meja aktif</span>
             @endif
             @if ($onBreak)
                 <span class="chip chip-warn">Panggilan dijeda</span>
@@ -30,13 +30,13 @@
             @endif
             @if ($counterClosed)
                 <form method="POST" action="{{ route('operator.loket.buka') }}">@csrf
-                    <button class="btn btn-secondary btn-sm" type="submit">Buka loket</button>
+                    <button class="btn btn-secondary btn-sm" type="submit">Buka meja</button>
                 </form>
             @else
-                <button class="btn btn-secondary btn-sm" type="button" data-open="dlg-loket" @if ($current) disabled title="Masih ada tiket aktif" @endif>Tutup loket</button>
+                <button class="btn btn-secondary btn-sm" type="button" data-open="dlg-loket" @if ($current) disabled title="Masih ada tiket aktif" @endif>Tutup meja</button>
             @endif
             <form method="POST" action="{{ route('operator.loket.akhiri') }}">@csrf
-                <button class="btn btn-secondary btn-sm" type="submit" @if ($current) disabled title="Masih ada tiket aktif" @endif>Ganti loket</button>
+                <button class="btn btn-secondary btn-sm" type="submit" @if ($current) disabled title="Masih ada tiket aktif" @endif>Ganti meja</button>
             </form>
         </div>
     </div>
@@ -45,7 +45,7 @@
         <p class="banner banner-warn">Nomor antrean ditutup: {{ $issuingReason }}.@if ($closedByAdmin) Hanya admin yang bisa membukanya.@endif</p>
     @endif
     @if ($counterClosed)
-        <p class="banner banner-warn">Loket ini ditutup: {{ $counterReason }}. Buka loket untuk memanggil.</p>
+        <p class="banner banner-warn">Meja ini ditutup: {{ $counterReason }}. Buka meja untuk memanggil.</p>
     @endif
     @if ($onBreak)
         <p class="banner banner-warn">Jam istirahat layanan. Pemohon tetap bisa mengambil nomor. Panggilan aktif lagi pukul {{ $breakEnd }}.</p>
@@ -101,7 +101,7 @@
                         <p class="muted op-hint">Tombol Selesai aktif setelah nama pemohon disimpan.</p>
                     @endif
                 @else
-                    <p class="op-empty-text">Belum ada tiket di loket ini. Tekan Panggil berikutnya untuk memulai.</p>
+                    <p class="op-empty-text">Belum ada tiket di meja ini. Tekan Panggil berikutnya untuk memulai.</p>
                 @endif
             </section>
 
@@ -133,12 +133,12 @@
 <dialog id="dlg-loket" class="dlg">
     <form method="POST" action="{{ route('operator.loket.tutup') }}">
         @csrf
-        <h2>Tutup loket ini?</h2>
-        <p class="muted">Loket tidak akan memanggil sampai Anda membukanya lagi.</p>
+        <h2>Tutup meja ini?</h2>
+        <p class="muted">Meja tidak akan memanggil sampai Anda membukanya lagi.</p>
         @include('operator._alasan')
         <div class="dlg-actions">
             <button class="btn btn-secondary" type="button" data-close>Batal</button>
-            <button class="btn btn-danger" type="submit">Tutup loket</button>
+            <button class="btn btn-danger" type="submit">Tutup meja</button>
         </div>
     </form>
 </dialog>
@@ -149,7 +149,7 @@
     <form method="POST" action="{{ route('operator.tiket.lewati', $current) }}">
         @csrf
         <h2>Lewati {{ $current->ticket_number }}?</h2>
-        <p>Pemohon dianggap tidak hadir. Nomor ini ditandai dilewati dan loket lanjut ke nomor berikutnya. Pemohon perlu menemui petugas atau mengambil nomor baru.</p>
+        <p>Pemohon dianggap tidak hadir. Nomor ini ditandai dilewati dan meja lanjut ke nomor berikutnya. Pemohon perlu menemui petugas atau mengambil nomor baru.</p>
         <div class="dlg-actions">
             <button class="btn btn-secondary" type="button" data-close>Batal</button>
             <button class="btn btn-danger" type="submit">Lewati nomor</button>
@@ -180,9 +180,9 @@
     document.querySelectorAll('[data-close]').forEach(function (b) {
         b.addEventListener('click', function () { b.closest('dialog').close(); });
     });
-    // Tiap 5 detik: perbarui daftar kanan DAN tombol Panggil (antrean baru, jeda, loket ditutup).
+    // Tiap 5 detik: perbarui daftar kanan DAN tombol Panggil (antrean baru, jeda, meja ditutup).
     // Panel kiri tidak diganti agar isian nama aman. Bila keadaan kontrol berubah (jeda mulai/selesai,
-    // loket atau nomor ditutup) halaman dimuat ulang, kecuali nama sedang diketik.
+    // meja atau nomor ditutup) halaman dimuat ulang, kecuali nama sedang diketik.
     var box = document.getElementById('op-daftar');
     var signature = {!! json_encode($signature) !!};
     var nameInput = document.getElementById('customer_name');

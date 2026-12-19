@@ -18,6 +18,14 @@ class Counter extends Model
         'is_active' => 'boolean',
     ];
 
+    /** "Loket N · Meja M" (sama dengan layar TV); hanya "Meja M" bila layanannya tidak aktif. */
+    public function getLabelAttribute()
+    {
+        $loket = Service::loketNumbers();
+
+        return (isset($loket[$this->service_id]) ? 'Loket ' . $loket[$this->service_id] . ' · ' : '') . 'Meja ' . $this->number;
+    }
+
     public function service()
     {
         return $this->belongsTo(Service::class);
