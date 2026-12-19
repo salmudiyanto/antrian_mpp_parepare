@@ -2,6 +2,10 @@
 @section('title', 'Log WhatsApp · Antrean MPP Parepare')
 @section('isi')
 <h1>Log WhatsApp</h1>
+<nav class="ad-actions" aria-label="Jenis log" style="margin-top:0">
+    <a class="btn btn-sm btn-primary" href="{{ route('admin.walog.index') }}" aria-current="page">Pesan keluar</a>
+    <a class="btn btn-sm btn-secondary" href="{{ route('admin.walog.index', ['tab' => 'masuk']) }}">Pesan masuk</a>
+</nav>
 <p class="muted">Pesan ke pemohon online. WhatsApp hanya tambahan: antrean, TV, dan suara tetap berjalan saat pesan gagal.</p>
 
 @if ($gateway === 'null')
