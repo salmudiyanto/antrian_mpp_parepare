@@ -14,6 +14,7 @@ class WaOutbox extends Model
     const TYPE_TICKET_ISSUED = 'TICKET_ISSUED';
     const TYPE_NEAR_TURN = 'NEAR_TURN';
     const TYPE_CALLED = 'CALLED';
+    const TYPE_QR_REQUEST = 'QR_REQUEST';
 
     protected $table = 'wa_outbox';
 

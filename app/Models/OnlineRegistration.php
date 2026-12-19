@@ -30,6 +30,9 @@ class OnlineRegistration extends Model
         return $this->belongsTo(Ticket::class);
     }
 
+    /** Huruf kode pendek WhatsApp: tanpa 0/O/1/I agar tidak salah ketik. */
+    const WA_CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
     /** Isi QR yang dipindai di kiosk. */
     public function qrPayload()
     {

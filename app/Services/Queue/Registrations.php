@@ -56,10 +56,25 @@ class Registrations
             'customer_name' => $name,
             'phone' => $normalized,
             'token' => strtolower(Str::random(32)),
+            'wa_code' => $this->newWaCode($date),
             'status' => OnlineRegistration::STATUS_REGISTERED,
             'expires_at' => $now->copy()->setTimeFromTimeString($schedule->close_time),
             'created_ip' => $ip,
         ]);
+    }
+
+    /** Kode pendek unik pada hari itu untuk permintaan QR lewat WhatsApp. */
+    protected function newWaCode($date)
+    {
+        $chars = OnlineRegistration::WA_CODE_CHARS;
+        do {
+            $code = '';
+            for ($i = 0; $i < 6; $i++) {
+                $code .= $chars[random_int(0, strlen($chars) - 1)];
+            }
+        } while (OnlineRegistration::where('queue_date', $date)->where('wa_code', $code)->exists());
+
+        return $code;
     }
 
     /**
