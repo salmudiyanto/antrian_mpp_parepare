@@ -69,18 +69,18 @@ class InboundHandler
         $row->registration_id = $reg->id;
 
         if ($reg->status === OnlineRegistration::STATUS_CLAIMED) {
-            $link = $reg->ticket ? ' Buka tiket digital: ' . url('/tiket/' . $reg->ticket->public_token) : '';
+            $link = $reg->ticket ? ' Buka tiket digital: ' . Links::url('/tiket/' . $reg->ticket->public_token) : '';
 
             return $this->reply($row, $phone, 'CLAIMED', 'QR ini sudah dipakai untuk mengambil nomor antrean.' . $link);
         }
         if ($reg->isExpired()) {
-            return $this->reply($row, $phone, 'EXPIRED', 'QR sudah kedaluwarsa. Daftar ulang lewat ' . url('/') . ' atau ambil nomor langsung di kiosk MPP.');
+            return $this->reply($row, $phone, 'EXPIRED', 'QR sudah kedaluwarsa. Daftar ulang lewat ' . Links::url('/') . ' atau ambil nomor langsung di kiosk MPP.');
         }
 
         if (!$this->sendQr($reg)) {
             $max = (int) config('wa.qr_max_replies', 3);
 
-            return $this->reply($row, $phone, 'LIMIT', "QR sudah dikirim {$max} kali untuk pendaftaran ini. Buka halaman QR: " . url('/daftar/' . $reg->token));
+            return $this->reply($row, $phone, 'LIMIT', "QR sudah dikirim {$max} kali untuk pendaftaran ini. Buka halaman QR: " . Links::url('/daftar/' . $reg->token));
         }
 
         return $this->finish($row, 'MATCHED', true);
@@ -98,7 +98,7 @@ class InboundHandler
             return false;
         }
 
-        $this->queue($reg->phone, $reg->id, $this->qrText($reg), WaOutbox::TYPE_QR_REQUEST);
+        $this->queue($reg->phone, $reg->id, $this->qrText($reg), WaOutbox::TYPE_QR_REQUEST, Links::url('/daftar/' . $reg->token . '/qr.png'));
 
         return true;
     }
@@ -109,7 +109,7 @@ class InboundHandler
         $until = $reg->expires_at->format('H.i');
 
         return "QR pendaftaran antrean MPP Kota Parepare atas nama {$reg->customer_name} ({$reg->service->name}). "
-            . "Tunjukkan QR ke pemindai di kiosk. Berlaku hari ini sampai pukul {$until}. Halaman QR: " . url('/daftar/' . $reg->token);
+            . "Tunjukkan QR ke pemindai di kiosk. Berlaku hari ini sampai pukul {$until}. Halaman QR: " . Links::url('/daftar/' . $reg->token);
     }
 
     /** Balasan penjelasan; paling banyak satu per pengirim per menit supaya tidak bisa dipakai membanjiri. */
@@ -125,7 +125,7 @@ class InboundHandler
         return $this->finish($row, $result, true);
     }
 
-    protected function queue($phone, $registrationId, $body, $type = WaOutbox::TYPE_QR_INFO)
+    protected function queue($phone, $registrationId, $body, $type = WaOutbox::TYPE_QR_INFO, $mediaUrl = null)
     {
         $now = now()->toDateTimeString();
         DB::table('wa_outbox')->insert([
@@ -134,6 +134,7 @@ class InboundHandler
             'phone' => $phone,
             'message_type' => $type,
             'body' => $body,
+            'media_url' => $mediaUrl,
             'status' => WaOutbox::STATUS_PENDING,
             'retry_count' => 0,
             'next_attempt_at' => $now,

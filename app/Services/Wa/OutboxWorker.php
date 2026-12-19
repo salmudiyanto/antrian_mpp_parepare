@@ -51,10 +51,11 @@ class OutboxWorker
             }
 
             try {
-                $messageId = $this->gateway->send($row->phone, $row->body);
+                $note = null;
+                $messageId = $this->deliver($row, $note);
                 $row->update([
                     'status' => WaOutbox::STATUS_SENT, 'sent_at' => now(), 'locked_at' => null,
-                    'gateway_message_id' => $messageId, 'last_error' => null,
+                    'gateway_message_id' => $messageId, 'last_error' => $note,
                 ]);
                 $stats['sent']++;
             } catch (GatewayException $e) {
@@ -70,6 +71,23 @@ class OutboxWorker
         }
 
         return $stats;
+    }
+
+    /**
+     * Pesan bergambar dikirim sebagai gambar bila gateway mendukung. Bila gambar gagal, dikirim sebagai teks
+     * (isi pesan sudah memuat tautan), dan alasan kegagalan gambar dicatat di $note.
+     */
+    protected function deliver(WaOutbox $row, &$note)
+    {
+        if ($row->media_url && $this->gateway instanceof SendsMedia) {
+            try {
+                return $this->gateway->sendMedia($row->phone, $row->body, $row->media_url);
+            } catch (GatewayException $e) {
+                $note = mb_substr('Gambar gagal, dikirim sebagai teks: ' . $e->getMessage(), 0, 500);
+            }
+        }
+
+        return $this->gateway->send($row->phone, $row->body);
     }
 
     protected function isStale(WaOutbox $row)

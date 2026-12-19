@@ -29,6 +29,11 @@ return [
     'webhook_secret' => env('WA_WEBHOOK_SECRET'),
     // Nomor WhatsApp gateway (628...) yang dituju tombol "Kirim QR ke WhatsApp".
     'gateway_number' => env('WA_GATEWAY_NUMBER'),
+    // Alamat publik untuk tautan dan gambar di pesan (bot memanggil lewat alamat internal). Kosong = APP_URL.
+    'public_url' => env('WA_PUBLIC_URL'),
+    // Nama isian alamat gambar pada gateway (Fonnte: url) dan nama berkas (opsional, kosong = tidak dikirim).
+    'media_field' => env('WA_GATEWAY_MEDIA_FIELD', 'url'),
+    'media_filename_field' => env('WA_GATEWAY_MEDIA_FILENAME_FIELD'),
     'qr_max_replies' => 3,
     // Berapa kali pemohon boleh mengoreksi nomor WhatsApp pada satu pendaftaran.
     'phone_max_changes' => 2,
