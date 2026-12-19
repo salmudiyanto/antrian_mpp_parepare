@@ -127,6 +127,7 @@ class TvController extends Controller
             return [
                 'code' => $s->code,
                 'name' => $s->name,
+                'short' => $s->short_name !== '' ? $s->short_name : $s->name,
                 'word' => $word,
                 'last' => $lastTicket ? $lastTicket->ticket_number : null,
             ];

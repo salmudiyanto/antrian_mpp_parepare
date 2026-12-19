@@ -72,19 +72,31 @@ class AdminTest extends TestCase
     {
         $this->actingAs($this->admin)->post('/admin/layanan', ['code' => 'a1', 'name' => 'X', 'priority_ratio' => 3])->assertSessionHasErrors('code');
         $this->actingAs($this->admin)->post('/admin/layanan', ['code' => 'A', 'name' => 'X', 'priority_ratio' => 3])->assertSessionHasErrors('code');
-        $this->actingAs($this->admin)->post('/admin/layanan', ['code' => 'B', 'name' => 'Layanan B', 'priority_ratio' => 3, 'is_active' => 1])
+        $this->actingAs($this->admin)->post('/admin/layanan', ['code' => 'B', 'name' => 'Layanan B', 'short_name' => 'LYN B', 'priority_ratio' => 3, 'is_active' => 1])
             ->assertRedirect();
         $this->assertSame('Layanan B', Service::where('code', 'B')->value('name'));
+        $this->assertSame('LYN B', Service::where('code', 'B')->value('short_name'));
+    }
+
+    public function test_singkatan_layanan_wajib_dan_maksimal_14_karakter()
+    {
+        $base = ['code' => 'C', 'name' => 'Layanan C', 'priority_ratio' => 3];
+        $this->actingAs($this->admin)->post('/admin/layanan', $base)->assertSessionHasErrors('short_name');
+        $this->actingAs($this->admin)->post('/admin/layanan', $base + ['short_name' => str_repeat('X', 15)])->assertSessionHasErrors('short_name');
+        $this->actingAs($this->admin)->post('/admin/layanan', $base + ['short_name' => str_repeat('X', 14)])->assertSessionHasNoErrors();
+        $this->actingAs($this->admin)->put('/admin/layanan/' . $this->service->id, ['name' => 'N', 'short_name' => '', 'priority_ratio' => 3])
+            ->assertSessionHasErrors('short_name');
     }
 
     public function test_kode_layanan_tidak_bisa_diubah()
     {
         $this->actingAs($this->admin)->put('/admin/layanan/' . $this->service->id, [
-            'code' => 'Z', 'name' => 'Nama Baru', 'priority_ratio' => 4, 'is_active' => 1,
+            'code' => 'Z', 'name' => 'Nama Baru', 'short_name' => 'BARU', 'priority_ratio' => 4, 'is_active' => 1,
         ])->assertSessionHas('info');
         $s = $this->service->fresh();
         $this->assertSame('A', $s->code);
         $this->assertSame('Nama Baru', $s->name);
+        $this->assertSame('BARU', $s->short_name);
         $this->assertSame(4, $s->priority_ratio);
     }
 

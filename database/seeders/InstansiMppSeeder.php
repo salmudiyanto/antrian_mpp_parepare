@@ -19,33 +19,36 @@ class InstansiMppSeeder extends Seeder
     public function run()
     {
         $instansi = [
-            'DPMPTSP 1',
-            'DPMPTSP 2',
-            'POLRES PAREPARE',
-            'BANK SULSELBAR',
-            'KEJAKSAAN NEGERI',
-            'SAMSAT',
-            'DISNAKER',
-            'KEMENTRIAN AGAMA (KEMENAG)',
-            'PENGADILAN NEGERI',
-            'PENGADILAN AGAMA',
-            'DINAS KEPENDUDUKAN DAN PENCATATAN SIPIL',
-            'BADAN KEUANGAN DAERAH',
-            'ATR / BPN',
-            'PT. MANDIRI TASPEN',
-            'BPJS KESEHATAN',
+            'DPMPTSP 1' => 'DPMPTSP 1',
+            'DPMPTSP 2' => 'DPMPTSP 2',
+            'POLRES PAREPARE' => 'POLRES',
+            'BANK SULSELBAR' => 'SULSELBAR',
+            'KEJAKSAAN NEGERI' => 'KEJARI',
+            'SAMSAT' => 'SAMSAT',
+            'DISNAKER' => 'DISNAKER',
+            'KEMENTRIAN AGAMA (KEMENAG)' => 'KEMENAG',
+            'PENGADILAN NEGERI' => 'PN',
+            'PENGADILAN AGAMA' => 'PA',
+            'DINAS KEPENDUDUKAN DAN PENCATATAN SIPIL' => 'DISDUKCAPIL',
+            'BADAN PENGELOLA KEUANGAN DAN PENDAPATAN DAERAH' => 'BPKPD',
+            'ATR / BPN' => 'ATR/BPN',
+            'PT. MANDIRI TASPEN' => 'TASPEN',
+            'BPJS KESEHATAN' => 'BPJS KES',
         ];
 
-        foreach ($instansi as $i => $nama) {
+        $i = -1;
+        foreach ($instansi as $nama => $singkat) {
+            $i++;
             $code = chr(ord('A') + $i);
 
             $service = Service::query()->where('code', $code)->first();
             if ($service) {
-                $service->update(['name' => $nama, 'sort_order' => $i + 1]);
+                $service->update(['name' => $nama, 'short_name' => $singkat, 'sort_order' => $i + 1]);
             } else {
                 $service = Service::query()->create([
                     'code' => $code,
                     'name' => $nama,
+                    'short_name' => $singkat,
                     'priority_ratio' => 3,
                     'sort_order' => $i + 1,
                     'is_active' => true,
