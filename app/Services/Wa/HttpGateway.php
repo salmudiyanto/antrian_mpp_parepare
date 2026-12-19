@@ -7,7 +7,7 @@ use GuzzleHttp\ClientInterface;
 use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Exception\RequestException;
 
-class HttpGateway implements WhatsAppGateway
+class HttpGateway implements WhatsAppGateway, SendsMedia
 {
     protected $config;
     protected $client;
@@ -20,6 +20,22 @@ class HttpGateway implements WhatsAppGateway
 
     public function send($phone, $body)
     {
+        return $this->post([$this->config['target_field'] => $phone, $this->config['message_field'] => $body]);
+    }
+
+    public function sendMedia($phone, $caption, $mediaUrl)
+    {
+        $c = $this->config;
+        $fields = [$c['target_field'] => $phone, $c['message_field'] => $caption, ($c['media_field'] ?? 'url') => $mediaUrl];
+        if (!empty($c['media_filename_field'])) {
+            $fields[$c['media_filename_field']] = 'qr-antrean.png';
+        }
+
+        return $this->post($fields);
+    }
+
+    protected function post(array $fields)
+    {
         $c = $this->config;
         if (empty($c['url'])) {
             throw new GatewayException('WA_GATEWAY_URL belum diisi di .env.', false);
@@ -29,7 +45,6 @@ class HttpGateway implements WhatsAppGateway
         if (!empty($c['token']) && !empty($c['auth_header'])) {
             $headers[$c['auth_header']] = $c['auth_prefix'] . $c['token'];
         }
-        $fields = [$c['target_field'] => $phone, $c['message_field'] => $body];
         $options = ['headers' => $headers, 'http_errors' => false];
         $options[$c['format'] === 'json' ? 'json' : 'form_params'] = $fields;
 
