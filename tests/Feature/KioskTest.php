@@ -100,4 +100,9 @@ class KioskTest extends TestCase
         Carbon::setTestNow(now()->addMinutes(11));
         $this->get('/kiosk/tiket/' . $t->public_token . '?key=' . $this->key)->assertNotFound();
     }
+
+    public function test_halaman_kiosk_tidak_dicache_perantara()
+    {
+        $this->assertStringContainsString('no-cache', $this->get('/kiosk?key=' . $this->key)->headers->get('Cache-Control'));
+    }
 }

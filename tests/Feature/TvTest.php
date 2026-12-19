@@ -170,4 +170,18 @@ class TvTest extends TestCase
         $b->update(['is_active' => false]);
         $this->assertSame('Meja 1', $cb->fresh()->label);
     }
+
+    public function test_halaman_tv_tidak_dicache_tetapi_data_dan_media_punya_aturan_sendiri()
+    {
+        $this->assertStringContainsString('no-cache', $this->get('/tv')->headers->get('Cache-Control'));
+        $this->assertStringContainsString('no-store', $this->getJson('/tv/data')->headers->get('Cache-Control'));
+
+        \Illuminate\Support\Facades\Storage::fake('public');
+        \Illuminate\Support\Facades\Storage::disk('public')->put('announcements/x.jpg', 'isi');
+        $admin = User::create(['name' => 'A', 'username' => 'adm', 'password' => 'x', 'role' => 'admin', 'is_active' => true]);
+        $a = Announcement::create(['media_type' => 'IMAGE', 'file_path' => 'announcements/x.jpg', 'original_name' => 'x.jpg', 'mime_type' => 'image/jpeg', 'file_size' => 4, 'duration_seconds' => 10, 'created_by' => $admin->id, 'title' => 'T', 'sort_order' => 1, 'is_active' => true]);
+        $cc = $this->get('/media/pengumuman/' . $a->id)->headers->get('Cache-Control');
+        $this->assertStringContainsString('max-age=86400', $cc);
+        $this->assertStringNotContainsString('no-cache', $cc);
+    }
 }
