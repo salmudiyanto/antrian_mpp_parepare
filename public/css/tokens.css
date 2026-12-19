@@ -33,7 +33,7 @@
   /* Layar TV */
   --color-tv-bg: #0B2236;
   --color-tv-panel: #12293F;
-  --color-tv-line: #3F6479;
+  --color-tv-line: #5A7F96; /* garis kartu netral, 3.8:1 terhadap latar TV */
   /* Kartu loket di layar TV: melayani biru, tutup merah, istirahat amber (bukan emas lampu, yang khusus nomor DIPANGGIL). */
   --color-tv-serving-bg: #124A7C;
   --color-tv-serving-line: #6FA8DC;

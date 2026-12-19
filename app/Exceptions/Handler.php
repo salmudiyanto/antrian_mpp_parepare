@@ -28,6 +28,26 @@ class Handler extends ExceptionHandler
     ];
 
     /**
+     * Konteks tambahan pada setiap galat yang dicatat: alamat (tanpa query string, jadi kunci kios dan token tidak
+     * ikut tercatat), metode, dan IP. Memudahkan mencari tahu halaman mana yang error 500.
+     */
+    protected function context()
+    {
+        $context = parent::context();
+
+        try {
+            $request = request();
+            if ($request) {
+                $context += ['url' => $request->url(), 'method' => $request->method(), 'ip' => $request->ip()];
+            }
+        } catch (Throwable $e) {
+            // konteks tambahan tidak boleh membuat pencatatan galat ikut gagal
+        }
+
+        return $context;
+    }
+
+    /**
      * Register the exception handling callbacks for the application.
      *
      * @return void
