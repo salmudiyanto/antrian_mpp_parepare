@@ -14,7 +14,10 @@ class WaOutbox extends Model
     const TYPE_TICKET_ISSUED = 'TICKET_ISSUED';
     const TYPE_NEAR_TURN = 'NEAR_TURN';
     const TYPE_CALLED = 'CALLED';
+    /** QR dikirim ke pemohon. */
     const TYPE_QR_REQUEST = 'QR_REQUEST';
+    /** Penjelasan singkat untuk permintaan QR yang tidak bisa dipenuhi (kode salah, kedaluwarsa, dsb.). */
+    const TYPE_QR_INFO = 'QR_INFO';
 
     protected $table = 'wa_outbox';
 
