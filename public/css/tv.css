@@ -55,3 +55,36 @@ body.tv { margin: 0; height: 100vh; overflow: hidden; background: var(--color-tv
 .tv-sound { position: fixed; right: 1rem; bottom: 4.5rem; background: var(--color-warn-bg); color: var(--color-warn); padding: 0.5rem 1rem; border-radius: var(--radius-sm); font-weight: 600; font-size: 1.25rem; }
 
 .tv-title { display: flex; align-items: center; gap: 0.75rem; margin: 0; }
+
+/* Layar sempit (mis. 1024 px): huruf diperbesar agar terbaca dari ruang tunggu; kolom kanan dilebarkan. */
+@media (max-width: 1280px) {
+    html { font-size: calc(100vw / 80); }
+    .tv-main { grid-template-columns: 11fr 10fr; gap: 1.25rem; padding: 0.75rem 1.25rem; }
+    .tv-bar { padding: 0 1.25rem; height: 3.75rem; }
+    .tv-bar h2 { font-size: 1.3rem; }
+    .tv-call { padding: 1rem 1.25rem; }
+    .tv-call-no { font-size: 6rem; }
+    .tv-call-where { font-size: 1.9rem; }
+    .tv-call-svc { font-size: 1.2rem; }
+    .tv-right { gap: 1rem; }
+    .tv-cells { gap: 0.5rem; }
+    .tv-cell { grid-template-columns: 6rem 1fr; padding: 0.15rem 0.5rem; column-gap: 0.5rem; }
+    .tv-cell-code { font-size: 1.6rem; }
+    .tv-cell-code small { font-size: 0.8rem; }
+    .tv-cell-word { font-size: 0.95rem; }
+    .tv-cell-no { font-size: 1.35rem; }
+    .tv-ticker { height: 3.5rem; }
+    .tv-ticker-track { font-size: 1.5rem; }
+}
+@media (max-width: 1280px) and (max-height: 640px) {
+    .tv-call { padding: 0.6rem 1.25rem; }
+    .tv-call h1 { font-size: 1.2rem; }
+    .tv-call-no { font-size: 4rem; }
+    .tv-call-where { font-size: 1.5rem; }
+    .tv-call-svc { font-size: 1rem; }
+    .tv-prio { font-size: 1rem; padding: 0.2rem 0.6rem; }
+    .tv-right { gap: 0.5rem; }
+    .tv-bar { height: 3rem; }
+    .tv-cell-word { font-size: 0.8rem; }
+    .tv-cell-no { font-size: 1.1rem; }
+}

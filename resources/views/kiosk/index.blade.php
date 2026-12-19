@@ -47,7 +47,7 @@
                 @php($s = $t['service'])
                 @if ($t['status']['can_issue'])
                     <a class="k-tile" href="{{ route('kiosk.jenis', ['service' => $s->id, 'key' => $key]) }}">
-                        <span class="svc-badge num">{{ $s->code }}</span>
+                        <span class="svc-badge num">{{ $loop->iteration }}</span>
                         <span class="k-tile-text">
                             <span class="k-name">{{ $s->name }}</span>
                             @if ($t['status']['code'] === 'BREAK')<span class="k-status is-break">{{ $t['status']['label'] }}</span>@endif
@@ -56,7 +56,7 @@
                     </a>
                 @else
                     <div class="k-tile is-off" aria-disabled="true">
-                        <span class="svc-badge num">{{ $s->code }}</span>
+                        <span class="svc-badge num">{{ $loop->iteration }}</span>
                         <span class="k-tile-text">
                             <span class="k-name">{{ $s->name }}</span>
                             <span class="k-status">{{ $t['status']['label'] }}</span>
