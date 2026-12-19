@@ -457,3 +457,15 @@ a.pm-svc:focus-visible { outline: 3px solid var(--color-laut); outline-offset: 2
 @media (max-width: 1399px) {
     .k-name { font-size: 27px; line-height: 1.12; }
 }
+
+/* Kirim QR ke WhatsApp dan koreksi nomor (halaman QR pendaftaran). */
+.pm-wa { width: 100%; border-top: 1px solid var(--color-line); margin-top: var(--space-3); padding-top: var(--space-4); text-align: left; }
+.pm-wa h2 { font-size: 18px; color: var(--color-laut); margin: 0 0 var(--space-3); }
+.pm-wa .banner { margin: 0; }
+.pm-wa-fail { margin-top: var(--space-3) !important; }
+.pm-wa-resend { margin-top: var(--space-2); }
+.pm-link { font: inherit; background: none; border: 0; padding: 0; min-height: var(--touch-min); color: var(--color-laut); text-decoration: underline; cursor: pointer; }
+.pm-fix { width: 100%; text-align: left; margin-top: var(--space-2); }
+.pm-fix summary { cursor: pointer; font-weight: 600; color: var(--color-laut); min-height: var(--touch-min); display: flex; align-items: center; }
+.pm-fix form { padding-bottom: var(--space-2); }
+.pm-fix form .btn { margin-top: var(--space-3); }

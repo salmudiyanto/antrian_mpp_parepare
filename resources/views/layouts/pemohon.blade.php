@@ -7,6 +7,9 @@
     @if (session('galat'))
         <p class="banner banner-bad" role="alert">{{ session('galat') }}</p>
     @endif
+    @if (session('ok'))
+        <p class="banner banner-ok" role="status">{{ session('ok') }}</p>
+    @endif
     @yield('isi')
 </main>
 <footer class="pm-foot">

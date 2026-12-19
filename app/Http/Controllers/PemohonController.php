@@ -6,7 +6,9 @@ use App\Models\Counter;
 use App\Models\Service;
 use App\Models\Setting;
 use App\Models\Ticket;
+use App\Services\Queue\PhoneNumber;
 use App\Services\Queue\QueueException;
+use App\Services\Wa\InboundHandler;
 use App\Services\Queue\QueuePosition;
 use App\Services\Queue\ServiceStatus;
 use App\Models\OnlineRegistration;
@@ -92,7 +94,49 @@ class PemohonController extends Controller
             'service' => $reg->service,
             'expired' => $expired,
             'qr' => $expired ? null : Qr::svg($reg->qrPayload(), 320),
+            'waLink' => $expired ? null : $reg->waLink(),
+            'waStatus' => $reg->waStatus(),
+            'waResend' => $reg->canResendQr(),
+            'maskedPhone' => PhoneNumber::mask($reg->phone),
         ]);
+    }
+
+    /** Kirim ulang QR ke WhatsApp. Hanya bila pemilik nomor sudah pernah mengirim kodenya dan jatah (3) masih ada. */
+    public function kirimUlang($token)
+    {
+        $reg = OnlineRegistration::with('service')->where('token', $token)->firstOrFail();
+
+        if ($reg->status !== OnlineRegistration::STATUS_REGISTERED || $reg->isExpired() || $reg->queue_date->format('Y-m-d') !== now()->toDateString()) {
+            return redirect()->route('pemohon.daftar', $reg->token);
+        }
+        if (!$reg->canResendQr()) {
+            return redirect()->route('pemohon.daftar', $reg->token)->with('galat', $reg->waLeft() < 1
+                ? 'Jatah pengiriman QR (' . (int) config('wa.qr_max_replies', 3) . ' kali) sudah habis. Gunakan QR di halaman ini.'
+                : 'Kirim dulu pesan berisi kode dari WhatsApp Anda lewat tombol "Kirim QR ke WhatsApp saya".');
+        }
+
+        (new InboundHandler())->sendQr($reg->fresh('service'));
+
+        return redirect()->route('pemohon.daftar', $reg->token)->with('ok', 'QR dikirim ulang ke WhatsApp Anda.');
+    }
+
+    /** Koreksi nomor WhatsApp yang salah ketik (maksimal 2 kali). */
+    public function ubahNomor(Request $request, $token)
+    {
+        $reg = OnlineRegistration::where('token', $token)->firstOrFail();
+
+        try {
+            (new Registrations())->changePhone($reg, (string) $request->input('phone'));
+        } catch (QueueException $e) {
+            $back = redirect()->route('pemohon.daftar', $reg->token);
+
+            return in_array($e->reason, ['PHONE_INVALID', 'PHONE_SAME', 'ALREADY_REGISTERED', 'ALREADY_ACTIVE'], true)
+                ? $back->withInput()->withErrors(['phone' => $e->getMessage()])
+                : $back->with('galat', $e->getMessage());
+        }
+
+        return redirect()->route('pemohon.daftar', $reg->token)
+            ->with('ok', 'Nomor WhatsApp diperbarui. Tekan tombol "Kirim QR ke WhatsApp saya" lagi dari nomor yang baru.');
     }
 
     public function daftarData($token)
@@ -103,6 +147,8 @@ class PemohonController extends Controller
         return response()->json([
             'status' => $claimed ? 'CLAIMED' : ($reg->isExpired() ? 'EXPIRED' : 'REGISTERED'),
             'url' => $claimed ? route('pemohon.tiket', $reg->ticket->public_token) : null,
+            'wa_status' => $reg->waStatus(),
+            'wa_resend' => $reg->canResendQr(),
         ])->header('Cache-Control', 'no-store');
     }
     public function tiket($token)

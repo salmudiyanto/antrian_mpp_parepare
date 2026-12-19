@@ -77,16 +77,30 @@ class InboundHandler
             return $this->reply($row, $phone, 'EXPIRED', 'QR sudah kedaluwarsa. Daftar ulang lewat ' . url('/') . ' atau ambil nomor langsung di kiosk MPP.');
         }
 
-        // Jatah balasan dihitung atomik: dua permintaan serentak tidak bisa melewati batas.
-        $max = (int) config('wa.qr_max_replies', 3);
-        $taken = DB::table('online_registrations')->where('id', $reg->id)->where('wa_replies', '<', $max)->increment('wa_replies');
-        if ($taken !== 1) {
+        if (!$this->sendQr($reg)) {
+            $max = (int) config('wa.qr_max_replies', 3);
+
             return $this->reply($row, $phone, 'LIMIT', "QR sudah dikirim {$max} kali untuk pendaftaran ini. Buka halaman QR: " . url('/daftar/' . $reg->token));
         }
 
-        $this->queue($phone, $reg->id, $this->qrText($reg));
-
         return $this->finish($row, 'MATCHED', true);
+    }
+
+    /**
+     * Menaruh QR di antrean kirim ke nomor pendaftaran. false bila jatah balasan habis.
+     * Jatah dihitung atomik: dua permintaan serentak tidak bisa melewati batas.
+     */
+    public function sendQr(OnlineRegistration $reg)
+    {
+        $max = (int) config('wa.qr_max_replies', 3);
+        $taken = DB::table('online_registrations')->where('id', $reg->id)->where('wa_replies', '<', $max)->increment('wa_replies');
+        if ($taken !== 1) {
+            return false;
+        }
+
+        $this->queue($reg->phone, $reg->id, $this->qrText($reg), WaOutbox::TYPE_QR_REQUEST);
+
+        return true;
     }
 
     protected function qrText(OnlineRegistration $reg)
@@ -111,14 +125,14 @@ class InboundHandler
         return $this->finish($row, $result, true);
     }
 
-    protected function queue($phone, $registrationId, $body)
+    protected function queue($phone, $registrationId, $body, $type = WaOutbox::TYPE_QR_INFO)
     {
         $now = now()->toDateTimeString();
         DB::table('wa_outbox')->insert([
             'ticket_id' => null,
             'registration_id' => $registrationId,
             'phone' => $phone,
-            'message_type' => WaOutbox::TYPE_QR_REQUEST,
+            'message_type' => $type,
             'body' => $body,
             'status' => WaOutbox::STATUS_PENDING,
             'retry_count' => 0,

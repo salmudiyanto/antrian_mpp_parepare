@@ -23,12 +23,15 @@ return [
         'NEAR_TURN' => 15,
         'CALLED' => 10,
         'QR_REQUEST' => 10,
+        'QR_INFO' => 10,
     ],
     // Permintaan QR lewat WhatsApp. Rahasia webhook dikirim bot lewat header X-Webhook-Secret (atau ?key=).
     'webhook_secret' => env('WA_WEBHOOK_SECRET'),
     // Nomor WhatsApp gateway (628...) yang dituju tombol "Kirim QR ke WhatsApp".
     'gateway_number' => env('WA_GATEWAY_NUMBER'),
     'qr_max_replies' => 3,
+    // Berapa kali pemohon boleh mengoreksi nomor WhatsApp pada satu pendaftaran.
+    'phone_max_changes' => 2,
     'inbound_per_minute' => 5,
     'max_attempts' => 3,
     // Jeda sebelum percobaan ulang ke-1, ke-2 (detik).

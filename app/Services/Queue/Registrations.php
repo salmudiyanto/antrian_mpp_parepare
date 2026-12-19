@@ -63,6 +63,50 @@ class Registrations
         ]);
     }
 
+    /**
+     * Koreksi nomor WhatsApp yang salah ketik. Kode WhatsApp diganti baru (kode lama tidak berlaku lagi);
+     * jatah balasan QR tidak direset supaya tidak menjadi celah pengiriman berulang.
+     */
+    public function changePhone(OnlineRegistration $reg, $phone)
+    {
+        return DB::transaction(function () use ($reg, $phone) {
+            $reg = OnlineRegistration::where('id', $reg->id)->lockForUpdate()->firstOrFail();
+
+            if ($reg->status === OnlineRegistration::STATUS_CLAIMED) {
+                throw new QueueException('QR_USED', 'QR ini sudah dipakai, nomor tidak bisa diubah lagi.');
+            }
+            if ($reg->queue_date->format('Y-m-d') !== now()->toDateString() || $reg->expires_at->lt(now())) {
+                throw new QueueException('QR_EXPIRED', 'QR sudah kedaluwarsa. Daftar ulang untuk mendapatkan QR baru.');
+            }
+            if ($reg->phoneChangesLeft() < 1) {
+                throw new QueueException('PHONE_CHANGE_LIMIT', 'Nomor sudah pernah diubah ' . (int) config('wa.phone_max_changes', 2) . ' kali. Daftar ulang bila masih salah.');
+            }
+            $normalized = PhoneNumber::normalize($phone);
+            if ($normalized === null) {
+                throw new QueueException('PHONE_INVALID', 'Nomor WhatsApp tidak valid. Contoh: 08xxxxxxxxxx.');
+            }
+            if ($normalized === $reg->phone) {
+                throw new QueueException('PHONE_SAME', 'Nomor itu sama dengan nomor yang sudah terdaftar.');
+            }
+
+            $date = $reg->queue_date->format('Y-m-d');
+            $other = OnlineRegistration::where('phone', $normalized)->where('service_id', $reg->service_id)->where('queue_date', $date)
+                ->where('status', OnlineRegistration::STATUS_REGISTERED)->where('expires_at', '>=', now())->where('id', '!=', $reg->id)->exists();
+            if ($other) {
+                throw new QueueException('ALREADY_REGISTERED', 'Nomor WhatsApp ini masih punya QR pendaftaran yang aktif untuk layanan ini.');
+            }
+            $hasTicket = Ticket::where('phone', $normalized)->where('service_id', $reg->service_id)->where('queue_date', $date)
+                ->whereIn('status', Ticket::ACTIVE_STATUSES)->exists();
+            if ($hasTicket) {
+                throw new QueueException('ALREADY_ACTIVE', 'Nomor WhatsApp ini masih punya antrean aktif di layanan ini.');
+            }
+
+            $reg->update(['phone' => $normalized, 'wa_code' => $this->newWaCode($date), 'phone_changes' => (int) $reg->phone_changes + 1]);
+
+            return $reg;
+        });
+    }
+
     /** Kode pendek unik pada hari itu untuk permintaan QR lewat WhatsApp. */
     protected function newWaCode($date)
     {

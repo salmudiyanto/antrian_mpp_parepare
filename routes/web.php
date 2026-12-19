@@ -16,6 +16,8 @@ Route::get('/ambil/{service}', [PemohonController::class, 'form'])->name('pemoho
 Route::post('/ambil/{service}', [PemohonController::class, 'ambil'])->name('pemohon.ambil');
 Route::get('/daftar/{token}', [PemohonController::class, 'daftar'])->name('pemohon.daftar');
 Route::get('/daftar/{token}/data', [PemohonController::class, 'daftarData'])->name('pemohon.daftar.data');
+Route::post('/daftar/{token}/kirim-ulang', [PemohonController::class, 'kirimUlang'])->middleware('throttle:6,1')->name('pemohon.daftar.kirim-ulang');
+Route::post('/daftar/{token}/nomor', [PemohonController::class, 'ubahNomor'])->middleware('throttle:6,1')->name('pemohon.daftar.nomor');
 Route::get('/tiket/{token}', [PemohonController::class, 'tiket'])->name('pemohon.tiket');
 Route::get('/tiket/{token}/data', [PemohonController::class, 'data'])->name('pemohon.tiket.data');
 

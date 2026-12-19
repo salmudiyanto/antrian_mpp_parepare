@@ -30,7 +30,7 @@
             <td class="num">{{ $m->created_at->format('d/m H.i.s') }}</td>
             <td class="num">{{ $m->ticket ? $m->ticket->ticket_number : '-' }}</td>
             <td class="num">{{ substr($m->phone, 0, 4) . str_repeat('*', max(0, strlen($m->phone) - 7)) . substr($m->phone, -3) }}</td>
-            <td>{{ ['TICKET_ISSUED' => 'Tiket terbit', 'NEAR_TURN' => 'Hampir giliran', 'CALLED' => 'Dipanggil'][$m->message_type] ?? $m->message_type }}</td>
+            <td>{{ ['TICKET_ISSUED' => 'Tiket terbit', 'NEAR_TURN' => 'Hampir giliran', 'CALLED' => 'Dipanggil', 'QR_REQUEST' => 'Kirim QR', 'QR_INFO' => 'Info QR'][$m->message_type] ?? $m->message_type }}</td>
             <td>
                 @if ($m->status === 'SENT')<span class="chip chip-ok">Terkirim</span>
                 @elseif ($m->status === 'FAILED')<span class="chip chip-bad">Gagal</span>
