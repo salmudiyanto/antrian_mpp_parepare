@@ -39,11 +39,15 @@
     }
 
     function clipsFor(ev) {
-        return ['nomor-antrian', ev.code.toLowerCase()].concat(digits(ev.seq), ['loket'], terbilang(ev.counter_number));
+        return ['nomor-antrian', ev.code.toLowerCase()].concat(digits(ev.seq), ['loket'], terbilang(ev.loket_number), ['meja'], terbilang(ev.counter_number));
+    }
+
+    function where(c) {
+        return c.loket_number && c.counter_number ? 'Loket ' + c.loket_number + ' · Meja ' + c.counter_number : (c.counter_name || '');
     }
 
     function sentenceFor(ev) {
-        return 'Nomor antrian ' + ev.code.split('').join(' ') + ' ' + digits(ev.seq).join(' ') + ', silakan menuju loket ' + ev.counter_number;
+        return 'Nomor antrian ' + ev.code.split('').join(' ') + ' ' + digits(ev.seq).join(' ') + ', silakan menuju loket ' + ev.loket_number + ' meja ' + ev.counter_number;
     }
 
     var audioCtx = null;
@@ -144,23 +148,23 @@
         box.classList.add('is-active');
         $('call-empty').hidden = true; $('call-main').hidden = false;
         $('call-no').textContent = f.number;
-        $('call-where').textContent = f.counter_name || '';
+        $('call-where').textContent = where(f);
         $('call-svc').textContent = f.service;
         $('call-prio').hidden = !f.priority;
         $('call-more').innerHTML = list.slice(1).map(function (c) {
-            return '<li><span class="num">' + esc(c.number) + '</span><span>' + esc(c.counter_name || '') + '</span></li>';
+            return '<li><span class="num">' + esc(c.number) + '</span><span>' + esc(where(c)) + '</span></li>';
         }).join('');
     }
 
     var cells = [], page = 0, PAGE_SIZE = 16;
     function renderCells() {
         var start = page * PAGE_SIZE, slice = cells.slice(start, start + PAGE_SIZE);
-        $('cells').innerHTML = slice.map(function (c) {
+        $('cells').innerHTML = slice.map(function (c, i) {
             var cls = c.word === 'Tutup' ? ' is-off' : (c.word === 'Istirahat' ? ' is-break' : '');
             var lastNo = c.last && c.word !== 'Tutup' && c.word !== 'Belum dipanggil' ? esc(c.last) : '-';
             var label = c.word === 'Tutup' ? 'Tutup' : esc(c.word);
             var main = c.word === 'Tutup' ? '' : lastNo;
-            return '<div class="tv-cell' + cls + '" title="' + esc(c.name) + '"><span class="tv-cell-code">' + esc(c.code) + '</span>' +
+            return '<div class="tv-cell' + cls + '" title="' + esc(c.name) + '"><span class="tv-cell-code"><small>Loket</small>' + (start + i + 1) + '</span>' +
                 '<span class="tv-cell-word">' + label + '</span><span class="tv-cell-no num">' + main + '</span></div>';
         }).join('');
     }

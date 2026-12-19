@@ -1,0 +1,40 @@
+@echo off
+rem SATU PC, DUA LAYAR: kios di layar 1 (sentuh), halaman TV di layar 2 (TV/HDMI).
+rem Salin file ini menjadi chrome-kios-dan-tv.bat, lalu isi ORIGIN, KUNCI, dan LEBAR_LAYAR_1.
+rem Berkas hasil salinan berisi kunci kios dan TIDAK boleh di-commit (sudah di .gitignore).
+rem
+rem Pengaturan > Sistem > Tampilan: layar 1 = layar utama (kios), layar 2 diletakkan di sebelah KANAN layar 1.
+rem
+rem ORIGIN       : alamat server tanpa path (skema + alamat + port). Kios memakai IP LAN agar tetap jalan
+rem                saat internet terputus. Kamera QR hanya diizinkan di HTTPS atau localhost; untuk http://
+rem                ORIGIN dipakai oleh flag --unsafely-treat-insecure-origin-as-secure.
+rem KUNCI        : hasil "php artisan kiosk:key --show" (atau Admin > Pengaturan > Alamat kiosk).
+rem LEBAR_LAYAR_1: lebar layar 1 dalam piksel (contoh 1920). Jendela TV dibuka mulai posisi X ini, yaitu di layar 2.
+rem
+rem Kedua jendela memakai profil Chrome terpisah (--user-data-dir), jadi flag masing-masing tidak bertabrakan:
+rem   - Kios: --kiosk-printing (struk tanpa dialog) dan kamera tanpa pertanyaan izin.
+rem   - TV  : --autoplay-policy=no-user-gesture-required (suara panggilan berbunyi tanpa klik).
+rem Suara keluar lewat perangkat audio BAWAAN Windows: bila speaker ada di TV (HDMI), jadikan perangkat itu bawaan.
+rem Bila salah satu jendela sudah terbuka, tutup dulu (Alt+F4): flag diabaikan jika profilnya sedang berjalan.
+rem Pasang pintasan file ini di Startup agar otomatis jalan setelah PC menyala.
+
+set ORIGIN=http://192.168.1.10
+set KUNCI=GANTI_DENGAN_KUNCI
+set LEBAR_LAYAR_1=1920
+
+set "ALAMAT_KIOS=%ORIGIN%/kiosk?key=%KUNCI%&cetak=chrome"
+set "ALAMAT_TV=%ORIGIN%/tv"
+
+rem Cari Chrome: instalasi semua pengguna, lalu per pengguna.
+set CHROME=C:\Program Files\Google\Chrome\Application\chrome.exe
+if not exist "%CHROME%" set CHROME=C:\Program Files (x86)\Google\Chrome\Application\chrome.exe
+if not exist "%CHROME%" set CHROME=%LOCALAPPDATA%\Google\Chrome\Application\chrome.exe
+
+rem Layar 1: kios.
+start "" "%CHROME%" --kiosk --kiosk-printing --window-position=0,0 --use-fake-ui-for-media-stream --unsafely-treat-insecure-origin-as-secure=%ORIGIN% --noerrdialogs --disable-infobars --disable-pinch --overscroll-history-navigation=0 --user-data-dir="C:\kiosk-profile" "%ALAMAT_KIOS%"
+
+rem Jeda singkat agar jendela kios menempati layar 1 sebelum jendela TV dibuka.
+timeout /t 3 /nobreak >nul
+
+rem Layar 2: TV.
+start "" "%CHROME%" --kiosk --window-position=%LEBAR_LAYAR_1%,0 --autoplay-policy=no-user-gesture-required --noerrdialogs --disable-infobars --user-data-dir="C:\tv-profile" "%ALAMAT_TV%"

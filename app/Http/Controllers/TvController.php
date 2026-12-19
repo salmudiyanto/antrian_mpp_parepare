@@ -32,6 +32,7 @@ class TvController extends Controller
 
         $cursor = (int) TicketEvent::max('id');
         $events = [];
+        $loket = $this->loketNumbers();
         if ($request->has('since')) {
             $since = (int) $request->input('since');
             $events = DB::table('ticket_events as e')
@@ -42,11 +43,12 @@ class TvController extends Controller
                 ->where('e.id', '>', $since)
                 ->where('e.created_at', '>=', $now->copy()->subMinutes(2)->toDateTimeString())
                 ->orderBy('e.id')->limit(10)
-                ->get(['e.id', 'e.event_type', 't.ticket_number', 't.seq', 's.code', 'c.number as counter_number', 'c.name as counter_name'])
-                ->map(function ($r) {
+                ->get(['e.id', 'e.event_type', 't.ticket_number', 't.seq', 's.id as service_id', 's.code', 'c.number as counter_number', 'c.name as counter_name'])
+                ->map(function ($r) use ($loket) {
                     return [
                         'id' => (int) $r->id, 'type' => $r->event_type, 'number' => $r->ticket_number,
                         'code' => $r->code, 'seq' => (int) $r->seq,
+                        'loket_number' => $loket[$r->service_id] ?? 0,
                         'counter_number' => (int) $r->counter_number, 'counter_name' => $r->counter_name,
                     ];
                 })->all();
@@ -67,12 +69,15 @@ class TvController extends Controller
     /** Bagian yang sama untuk semua TV; dicache singkat agar 10 TV tidak mengulang query yang sama. */
     protected function shared($now, $date)
     {
+        $loket = $this->loketNumbers();
         $calling = Ticket::with(['counter', 'service'])
             ->where('queue_date', $date)->where('status', Ticket::STATUS_CALLED)
             ->orderByDesc('called_at')->limit(4)->get()
-            ->map(function ($t) {
+            ->map(function ($t) use ($loket) {
                 return [
                     'number' => $t->ticket_number,
+                    'loket_number' => $loket[$t->service_id] ?? 0,
+                    'counter_number' => $t->counter ? (int) $t->counter->number : null,
                     'counter_name' => $t->counter ? $t->counter->name : null,
                     'service' => $t->service->name,
                     'priority' => (bool) $t->is_priority,
@@ -85,6 +90,13 @@ class TvController extends Controller
             'announcements' => $this->announcements($now),
             'running_text' => (string) Setting::getValue('running_text', ''),
         ];
+    }
+
+    /** Nomor loket di layar = urutan layanan aktif (sama dengan urutan kartu): id layanan => 1..n. */
+    protected function loketNumbers()
+    {
+        return Service::where('is_active', true)->orderBy('sort_order')->orderBy('code')->pluck('id')
+            ->values()->flip()->map(function ($i) { return $i + 1; })->all();
     }
 
     protected function cells($now, $date)
