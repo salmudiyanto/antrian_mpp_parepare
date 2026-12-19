@@ -22,7 +22,14 @@ return [
         'TICKET_ISSUED' => 120,
         'NEAR_TURN' => 15,
         'CALLED' => 10,
+        'QR_REQUEST' => 10,
     ],
+    // Permintaan QR lewat WhatsApp. Rahasia webhook dikirim bot lewat header X-Webhook-Secret (atau ?key=).
+    'webhook_secret' => env('WA_WEBHOOK_SECRET'),
+    // Nomor WhatsApp gateway (628...) yang dituju tombol "Kirim QR ke WhatsApp".
+    'gateway_number' => env('WA_GATEWAY_NUMBER'),
+    'qr_max_replies' => 3,
+    'inbound_per_minute' => 5,
     'max_attempts' => 3,
     // Jeda sebelum percobaan ulang ke-1, ke-2 (detik).
     'backoff_seconds' => [30, 120],

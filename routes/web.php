@@ -27,6 +27,7 @@ Route::middleware('guest')->group(function () {
 Route::post('/keluar', [LoginController::class, 'logout'])->middleware('auth')->name('logout');
 
 // Layar TV ruang tunggu: hanya menampilkan nomor tiket, loket, dan status layanan (tanpa data pribadi).
+Route::post('/wa/webhook', [\App\Http\Controllers\WaWebhookController::class, 'receive'])->middleware(['throttle:120,1', 'nocache'])->name('wa.webhook');
 Route::get('/tv', [TvController::class, 'index'])->middleware('nocache')->name('tv.index');
 Route::get('/tv/data', [TvController::class, 'data'])->name('tv.data');
 Route::get('/media/pengumuman/{announcement}', [TvController::class, 'media'])->name('tv.media');
