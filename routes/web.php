@@ -27,11 +27,11 @@ Route::middleware('guest')->group(function () {
 Route::post('/keluar', [LoginController::class, 'logout'])->middleware('auth')->name('logout');
 
 // Layar TV ruang tunggu: hanya menampilkan nomor tiket, loket, dan status layanan (tanpa data pribadi).
-Route::get('/tv', [TvController::class, 'index'])->name('tv.index');
+Route::get('/tv', [TvController::class, 'index'])->middleware('nocache')->name('tv.index');
 Route::get('/tv/data', [TvController::class, 'data'])->name('tv.data');
 Route::get('/media/pengumuman/{announcement}', [TvController::class, 'media'])->name('tv.media');
 
-Route::middleware('kiosk')->prefix('kiosk')->name('kiosk.')->group(function () {
+Route::middleware(['kiosk', 'nocache'])->prefix('kiosk')->name('kiosk.')->group(function () {
     Route::get('/', [KioskController::class, 'index'])->name('index');
     Route::get('/layanan/{service}', [KioskController::class, 'jenis'])->name('jenis');
     Route::post('/layanan/{service}', [KioskController::class, 'ambil'])->name('ambil');
