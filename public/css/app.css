@@ -149,7 +149,7 @@ a.btn { text-decoration: none; }
 @media (max-width: 1000px) { .op-grid { grid-template-columns: minmax(0, 1fr); } }
 
 /* Kiosk (layar sentuh 1920x1080, tanpa keyboard). Rancangan: design/03 sampai 05. Ubin >= 120 px, tombol 88 px. */
-.kiosk { min-height: 100vh; padding: var(--space-8) var(--space-16) var(--space-6); display: flex; flex-direction: column; gap: var(--space-4); }
+.kiosk { background: url("../img/bg-kiosk.jpeg") center / cover no-repeat; min-height: 100vh; padding: var(--space-8) var(--space-16) var(--space-6); display: flex; flex-direction: column; gap: var(--space-4); }
 /* Layar awal: 12 ubin harus muat tanpa gulir pada 1920x1080. */
 .kiosk-fit { height: 100vh; min-height: 640px; overflow: hidden; }
 .k-top { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-8); }
