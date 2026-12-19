@@ -69,7 +69,7 @@ class ReportController extends Controller
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF"); // BOM agar Excel membaca UTF-8
             $this->csv($out, ['Tanggal', 'Layanan', 'Nomor', 'Nama pemohon', 'Nomor WA', 'Sumber', 'Prioritas', 'Status',
-                'Terbit', 'Dipanggil pertama', 'Mulai dilayani', 'Selesai', 'Menunggu (menit)', 'Dilayani (menit)', 'Loket']);
+                'Terbit', 'Dipanggil pertama', 'Mulai dilayani', 'Selesai', 'Menunggu (menit)', 'Dilayani (menit)', 'Meja']);
             foreach ($query->cursor() as $r) {
                 $this->csv($out, [
                     $r->queue_date, $r->service_code . ' ' . $r->service_name, $r->ticket_number, $r->customer_name,

@@ -38,7 +38,7 @@ class DemoDataSeeder extends Seeder
             for ($n = 1; $n <= $deskCount; $n++) {
                 Counter::query()->firstOrCreate(
                     ['service_id' => $service->id, 'number' => $n],
-                    ['name' => 'Loket ' . $n, 'is_active' => true]
+                    ['name' => 'Meja ' . $n, 'is_active' => true]
                 );
             }
 

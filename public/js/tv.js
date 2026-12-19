@@ -156,22 +156,43 @@
         }).join('');
     }
 
-    var cells = [], page = 0, PAGE_SIZE = 16;
-    function renderCells() {
-        var start = page * PAGE_SIZE, slice = cells.slice(start, start + PAGE_SIZE);
-        $('cells').innerHTML = slice.map(function (c, i) {
-            var cls = c.word === 'Tutup' ? ' is-off' : (c.word === 'Istirahat' ? ' is-break' : '');
-            var lastNo = c.last && c.word !== 'Tutup' && c.word !== 'Belum dipanggil' ? esc(c.last) : '-';
-            var label = c.word === 'Tutup' ? 'Tutup' : esc(c.word);
-            var main = c.word === 'Tutup' ? '' : lastNo;
-            return '<div class="tv-cell' + cls + '" title="' + esc(c.name) + '"><span class="tv-cell-code"><small>Loket</small>' + (start + i + 1) + '</span>' +
-                '<span class="tv-cell-word">' + label + '</span><span class="tv-cell-no num">' + main + '</span></div>';
-        }).join('');
+    // Kartu loket. Diperbarui di tempat (bukan dibuat ulang) agar penanda "panggilan baru" menyala sekali saja.
+    var cells = [], page = 0, PAGE_SIZE = 15, prevLast = null;
+    function cellState(c) {
+        if (c.word === 'Tutup') return { cls: 'is-off', word: 'Tutup', no: '' };
+        if (c.word === 'Istirahat') return { cls: 'is-break', word: 'Istirahat', no: c.last ? c.last : '-' };
+        if (c.word === 'Melayani') return { cls: 'is-serving', word: 'Melayani', no: c.last ? c.last : '-' };
+        return { cls: '', word: 'Buka', no: c.last ? c.last : '-' };
+    }
+    function renderCells(flash) {
+        flash = flash || {};
+        var box = $('cells'), start = page * PAGE_SIZE, slice = cells.slice(start, start + PAGE_SIZE);
+        while (box.children.length > slice.length) box.removeChild(box.lastChild);
+        while (box.children.length < slice.length) { box.appendChild(document.createElement('div')); }
+        slice.forEach(function (c, i) {
+            var el = box.children[i], st = cellState(c), n = start + i + 1;
+            var html = '<span class="tv-cell-code">Loket ' + n + '</span><span class="tv-cell-no num">' + esc(st.no) + '</span>' +
+                '<span class="tv-cell-name">' + esc(c.short || c.name) + '</span><span class="tv-cell-word">' + st.word + '</span>';
+            el.title = c.name;
+            if (el.dataset.h !== html) { el.innerHTML = html; el.dataset.h = html; }
+            var keep = el.classList.contains('is-new'), isNew = !!flash[c.code];
+            el.className = 'tv-cell' + (st.cls ? ' ' + st.cls : '') + (isNew || keep ? ' is-new' : '');
+            if (isNew) setTimeout(function () { el.classList.remove('is-new'); }, 2600);
+        });
+    }
+    // Kartu yang nomor terakhirnya berubah sejak polling sebelumnya = ada panggilan baru (berlaku juga di TV penampil).
+    function newCalls(list) {
+        var flash = {}, map = {};
+        list.forEach(function (c) {
+            map[c.code] = c.last;
+            if (prevLast && c.last && prevLast[c.code] !== c.last) flash[c.code] = true;
+        });
+        prevLast = map;
+        return flash;
     }
     setInterval(function () {
         if (cells.length > PAGE_SIZE) { page = (page + 1) % Math.ceil(cells.length / PAGE_SIZE); renderCells(); }
     }, 10000);
-
     var ticker = '';
     function renderTicker(text) {
         if (text === ticker) return;
@@ -198,7 +219,6 @@
         Array.prototype.slice.call(m.children).forEach(function (c) { if (c.id !== 'media-empty') m.removeChild(c); });
         $('media-empty').hidden = true;
         $('cap-title').textContent = it.title || '';
-        $('cap-text').textContent = it.caption || '';
         $('caption').hidden = false;
 
         var el;
@@ -234,7 +254,7 @@
                 cursor = d.cursor;
                 if (!VIEWER && !first && d.events.length) enqueue(d.events);
                 renderCalling(d.calling);
-                cells = d.cells; if (page * PAGE_SIZE >= cells.length) page = 0; renderCells();
+                cells = d.cells; if (page * PAGE_SIZE >= cells.length) page = 0; renderCells(newCalls(cells));
                 renderTicker(d.running_text);
                 setPlaylist(d.announcements);
             })

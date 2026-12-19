@@ -11,14 +11,14 @@ use App\Models\User;
 
 /**
  * Semua perubahan status tiket oleh petugas loket. Setiap operasi:
- * 1) memeriksa wewenang (petugas ditugaskan pada layanan dan duduk di loket itu),
+ * 1) memeriksa wewenang (petugas ditugaskan pada layanan dan duduk di meja itu),
  * 2) mengunci baris state layanan (DayState::withLock), lalu
  * 3) memuat ulang tiket dan memeriksa status di dalam kunci, jadi dua petugas tidak bisa
  *    mengubah/memanggil tiket yang sama bersamaan.
  */
 class TicketCaller
 {
-    /** Panggil tiket berikutnya ke loket ini. */
+    /** Panggil tiket berikutnya ke meja ini. */
     public function callNext(User $user, Counter $counter)
     {
         $service = $this->authorizeCounter($user, $counter);
@@ -85,7 +85,7 @@ class TicketCaller
         });
     }
 
-    /** Panggil ulang tiket yang sedang dipanggil di loket ini (maksimal setting max_recall panggilan). */
+    /** Panggil ulang tiket yang sedang dipanggil di meja ini (maksimal setting max_recall panggilan). */
     public function recall(User $user, Ticket $ticket)
     {
         return $this->transition($user, $ticket, function ($t, $counter, $now) use ($user) {
@@ -213,8 +213,8 @@ class TicketCaller
     }
 
     /**
-     * Pola umum untuk tiket yang sedang berada di sebuah loket: wewenang, kunci, muat ulang,
-     * pastikan tiket milik loket petugas ini, lalu jalankan $apply($ticket, $counter, $now).
+     * Pola umum untuk tiket yang sedang berada di sebuah meja: wewenang, kunci, muat ulang,
+     * pastikan tiket milik meja petugas ini, lalu jalankan $apply($ticket, $counter, $now).
      */
     protected function transition(User $user, Ticket $ticket, callable $apply)
     {
@@ -227,7 +227,7 @@ class TicketCaller
 
             $session = (new CounterSessions())->active($user);
             if (!$session || (int) $session->counter_id !== (int) $t->counter_id) {
-                throw new QueueException('NOT_YOUR_COUNTER', 'Tiket ini bukan milik loket Anda.');
+                throw new QueueException('NOT_YOUR_COUNTER', 'Tiket ini bukan milik meja Anda.');
             }
 
             $counter = Counter::find($t->counter_id);
@@ -243,10 +243,10 @@ class TicketCaller
 
         $session = (new CounterSessions())->active($user);
         if (!$session || (int) $session->counter_id !== (int) $counter->id) {
-            throw new QueueException('NO_SESSION', 'Pilih loket Anda terlebih dulu.');
+            throw new QueueException('NO_SESSION', 'Pilih meja Anda terlebih dulu.');
         }
         if (!$counter->is_active) {
-            throw new QueueException('COUNTER_INACTIVE', 'Loket ini tidak aktif.');
+            throw new QueueException('COUNTER_INACTIVE', 'Meja ini tidak aktif.');
         }
 
         return $service;
@@ -269,7 +269,7 @@ class TicketCaller
             ->exists();
 
         if ($closed) {
-            throw new QueueException('COUNTER_CLOSED', 'Loket ini sedang ditutup. Buka loket untuk memanggil.');
+            throw new QueueException('COUNTER_CLOSED', 'Meja ini sedang ditutup. Buka meja untuk memanggil.');
         }
     }
 

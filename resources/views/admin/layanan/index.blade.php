@@ -7,7 +7,7 @@
 </div>
 <div class="card ad-table-wrap">
 <table class="ad-table">
-    <thead><tr><th>Layanan</th><th>Status</th><th class="r">Hari buka</th><th class="r">Loket</th><th></th></tr></thead>
+    <thead><tr><th>Layanan</th><th>Status</th><th class="r">Hari buka</th><th class="r">Meja</th><th></th></tr></thead>
     <tbody>
     @forelse ($services as $s)
         <tr>

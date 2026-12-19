@@ -136,7 +136,7 @@ class PemohonController extends Controller
             'status' => $t->status,
             'ahead' => $t->status === Ticket::STATUS_WAITING ? QueuePosition::ahead($t) : null,
             'now_calling' => $current ? $current->ticket_number : null,
-            'counter_name' => $t->counter ? $t->counter->name : null,
+            'counter_name' => $t->counter ? $t->counter->label : null,
             'call_count' => (int) $t->call_count,
             'max_recall' => (int) Setting::getValue('max_recall', 3),
             'near' => (int) Setting::getValue('near_turn_threshold', 2),

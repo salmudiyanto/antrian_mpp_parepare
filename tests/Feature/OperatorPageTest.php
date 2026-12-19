@@ -45,7 +45,7 @@ class OperatorPageTest extends TestCase
 
     public function test_tanpa_sesi_diminta_memilih_loket_lalu_masuk_dashboard()
     {
-        $this->actingAs($this->op)->get('/operator')->assertOk()->assertSee('Pilih loket Anda')->assertSee('Loket 1');
+        $this->actingAs($this->op)->get('/operator')->assertOk()->assertSee('Pilih meja Anda')->assertSee('Loket 1 · Meja 1');
         $this->actingAs($this->op)->post('/operator/loket', ['counter_id' => $this->counter->id])->assertRedirect('/operator');
         $this->actingAs($this->op)->get('/operator')->assertOk()->assertSee('Sedang dilayani')->assertSee('Tidak ada antrean yang menunggu');
     }

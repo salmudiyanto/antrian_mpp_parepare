@@ -33,6 +33,16 @@
   /* Layar TV */
   --color-tv-bg: #0B2236;
   --color-tv-panel: #12293F;
+  --color-tv-line: #3F6479;
+  /* Kartu loket di layar TV: melayani biru, tutup merah, istirahat amber (bukan emas lampu, yang khusus nomor DIPANGGIL). */
+  --color-tv-serving-bg: #124A7C;
+  --color-tv-serving-line: #6FA8DC;
+  --color-tv-off-bg: #7A1F1F;
+  --color-tv-off-line: #E06A6A;
+  --color-tv-off-text: #FFE3E0;
+  --color-tv-break-bg: #5A4310;
+  --color-tv-break-line: #C9992E;
+  --color-tv-break-text: #FFF1CC;
 
   /* Ruang (kelipatan 4) */
   --space-1: 4px;

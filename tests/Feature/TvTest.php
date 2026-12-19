@@ -160,4 +160,14 @@ class TvTest extends TestCase
         \Illuminate\Support\Facades\Cache::flush();
         $this->assertSame('LYN A', $this->getJson('/tv/data')->json('cells.0.short'));
     }
+
+    public function test_label_meja_memakai_nomor_loket_dan_nomor_meja()
+    {
+        $this->assertSame('Loket 1 · Meja 3', $this->counter->label);
+        $b = Service::create(['code' => 'B', 'name' => 'Layanan B', 'priority_ratio' => 3, 'is_active' => true, 'sort_order' => 2]);
+        $cb = Counter::create(['service_id' => $b->id, 'number' => 1, 'name' => 'Meja 1', 'is_active' => true]);
+        $this->assertSame('Loket 2 · Meja 1', $cb->label);
+        $b->update(['is_active' => false]);
+        $this->assertSame('Meja 1', $cb->fresh()->label);
+    }
 }

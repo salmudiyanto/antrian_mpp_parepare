@@ -20,7 +20,7 @@
         <h2 id="h-hari-ini">Hari ini</h2>
         <div class="card ad-table-wrap">
         <table class="ad-table">
-            <thead><tr><th>Layanan</th><th>Status</th><th class="r">Menunggu</th><th class="r">Sedang dilayani</th><th class="r">Selesai</th><th class="r">Loket aktif</th></tr></thead>
+            <thead><tr><th>Layanan</th><th>Status</th><th class="r">Menunggu</th><th class="r">Sedang dilayani</th><th class="r">Selesai</th><th class="r">Meja aktif</th></tr></thead>
             <tbody>
             @forelse ($live as $l)
                 <tr>
@@ -86,7 +86,7 @@
 
             <h3 class="lp-h3">Rincian tiket</h3>
             <div class="card ad-table-wrap"><table class="ad-table">
-                <thead><tr><th>Tanggal</th><th>Nomor</th><th>Nama pemohon</th><th>Nomor WA</th><th>Sumber</th><th>Status</th><th class="r">Menunggu</th><th class="r">Dilayani</th><th>Loket</th></tr></thead>
+                <thead><tr><th>Tanggal</th><th>Nomor</th><th>Nama pemohon</th><th>Nomor WA</th><th>Sumber</th><th>Status</th><th class="r">Menunggu</th><th class="r">Dilayani</th><th>Meja</th></tr></thead>
                 <tbody>@foreach ($rows as $r)
                     <tr>
                         <td class="num">{{ \Carbon\Carbon::parse($r->queue_date)->format('d/m/Y') }}</td>

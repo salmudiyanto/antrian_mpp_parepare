@@ -32,7 +32,7 @@ class TvController extends Controller
 
         $cursor = (int) TicketEvent::max('id');
         $events = [];
-        $loket = $this->loketNumbers();
+        $loket = Service::loketNumbers();
         if ($request->has('since')) {
             $since = (int) $request->input('since');
             $events = DB::table('ticket_events as e')
@@ -69,7 +69,7 @@ class TvController extends Controller
     /** Bagian yang sama untuk semua TV; dicache singkat agar 10 TV tidak mengulang query yang sama. */
     protected function shared($now, $date)
     {
-        $loket = $this->loketNumbers();
+        $loket = Service::loketNumbers();
         $calling = Ticket::with(['counter', 'service'])
             ->where('queue_date', $date)->where('status', Ticket::STATUS_CALLED)
             ->orderByDesc('called_at')->limit(4)->get()
@@ -90,13 +90,6 @@ class TvController extends Controller
             'announcements' => $this->announcements($now),
             'running_text' => (string) Setting::getValue('running_text', ''),
         ];
-    }
-
-    /** Nomor loket di layar = urutan layanan aktif (sama dengan urutan kartu): id layanan => 1..n. */
-    protected function loketNumbers()
-    {
-        return Service::where('is_active', true)->orderBy('sort_order')->orderBy('code')->pluck('id')
-            ->values()->flip()->map(function ($i) { return $i + 1; })->all();
     }
 
     protected function cells($now, $date)

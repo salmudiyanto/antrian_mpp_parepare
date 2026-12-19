@@ -23,6 +23,13 @@ class Service extends Model
         'is_active' => 'boolean',
     ];
 
+    /** Nomor loket di layar dan pesan = urutan layanan aktif (sort_order, kode): id layanan => 1..n. */
+    public static function loketNumbers()
+    {
+        return static::where('is_active', true)->orderBy('sort_order')->orderBy('code')->pluck('id')
+            ->values()->flip()->map(function ($i) { return $i + 1; })->all();
+    }
+
     public function counters()
     {
         return $this->hasMany(Counter::class);

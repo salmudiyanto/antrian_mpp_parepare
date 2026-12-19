@@ -41,24 +41,24 @@
 </section>
 
 <section class="ad-section">
-    <h2>Loket</h2>
+    <h2>Meja</h2>
     <div class="card">
         @forelse ($counters as $c)
             <form class="ad-row" method="POST" action="{{ route('admin.loket.update', $c) }}" style="margin-bottom: var(--space-3)">
                 @csrf @method('PUT')
-                <div class="field"><label for="c{{ $c->id }}">Loket {{ $c->number }}</label>
+                <div class="field"><label for="c{{ $c->id }}">Meja {{ $c->number }}</label>
                     <input id="c{{ $c->id }}" name="name" class="input" maxlength="50" value="{{ $c->name }}" required></div>
                 <label class="ad-check"><input type="checkbox" name="is_active" value="1" @if ($c->is_active) checked @endif> Aktif</label>
-                <div><button class="btn btn-secondary" type="submit">Simpan loket</button></div>
+                <div><button class="btn btn-secondary" type="submit">Simpan meja</button></div>
             </form>
         @empty
-            <p class="muted">Belum ada loket. Tanpa loket, layanan ini tidak bisa memanggil antrean.</p>
+            <p class="muted">Belum ada meja. Tanpa meja, layanan ini tidak bisa memanggil antrean.</p>
         @endforelse
         <form class="ad-row" method="POST" action="{{ route('admin.loket.store', $service) }}" style="margin-top: var(--space-6)">
             @csrf
-            <div class="field"><label for="newname">Loket baru (nama boleh kosong)</label>
-                <input id="newname" name="name" class="input" maxlength="50" placeholder="Loket {{ $counters->max('number') + 1 }}"></div>
-            <div><button class="btn btn-primary" type="submit">Tambah loket</button></div>
+            <div class="field"><label for="newname">Meja baru (nama boleh kosong)</label>
+                <input id="newname" name="name" class="input" maxlength="50" placeholder="Meja {{ $counters->max('number') + 1 }}"></div>
+            <div><button class="btn btn-primary" type="submit">Tambah meja</button></div>
         </form>
     </div>
 </section>

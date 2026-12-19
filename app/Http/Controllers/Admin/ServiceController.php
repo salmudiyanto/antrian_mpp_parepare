@@ -34,7 +34,7 @@ class ServiceController extends Controller
 
         $service = Service::create($this->clean($request, $data) + ['code' => $data['code']]);
 
-        return redirect()->route('admin.layanan.edit', $service)->with('info', 'Layanan dibuat. Atur jadwal dan tambahkan loket di bawah.');
+        return redirect()->route('admin.layanan.edit', $service)->with('info', 'Layanan dibuat. Atur jadwal dan tambahkan meja di bawah.');
     }
 
     public function edit(Service $service)
@@ -116,22 +116,22 @@ class ServiceController extends Controller
 
         $number = (int) Counter::where('service_id', $service->id)->max('number') + 1;
         $name = trim((string) $request->input('name'));
-        Counter::create(['service_id' => $service->id, 'number' => $number, 'name' => $name !== '' ? $name : 'Loket ' . $number, 'is_active' => true]);
+        Counter::create(['service_id' => $service->id, 'number' => $number, 'name' => $name !== '' ? $name : 'Meja ' . $number, 'is_active' => true]);
 
-        return back()->with('info', 'Loket ditambahkan.');
+        return back()->with('info', 'Meja ditambahkan.');
     }
 
     public function ubahLoket(Request $request, Counter $counter)
     {
-        $request->validate(['name' => 'required|string|max:50'], ['name.required' => 'Nama loket wajib diisi.']);
+        $request->validate(['name' => 'required|string|max:50'], ['name.required' => 'Nama meja wajib diisi.']);
 
         $active = $request->boolean('is_active');
         if (!$active && $counter->is_active && $counter->sessions()->whereNull('ended_at')->exists()) {
-            return back()->with('galat', $counter->name . ' sedang dipakai petugas. Minta petugas mengganti loket dulu.');
+            return back()->with('galat', $counter->name . ' sedang dipakai petugas. Minta petugas mengganti meja dulu.');
         }
         $counter->update(['name' => trim($request->input('name')), 'is_active' => $active]);
 
-        return back()->with('info', 'Loket disimpan.');
+        return back()->with('info', 'Meja disimpan.');
     }
 
     protected function rules()
