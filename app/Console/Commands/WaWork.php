@@ -6,6 +6,7 @@ use App\Models\Setting;
 use App\Services\Wa\Gateways;
 use App\Services\Wa\OutboxWorker;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Cache;
 
 /** Dijalankan Task Scheduler tiap menit; berputar sendiri sekitar 55 detik. */
 class WaWork extends Command
@@ -15,6 +16,11 @@ class WaWork extends Command
 
     public function handle()
     {
+        // Pembersihan pesan masuk lama, sehari sekali (tanpa perlu penjadwal terpisah).
+        if (Cache::add('wa-prune-inbox', 1, 86400)) {
+            $this->call('wa:prune');
+        }
+
         $until = time() + max(1, (int) $this->option('seconds'));
         $sleep = max(1, (int) $this->option('sleep'));
 

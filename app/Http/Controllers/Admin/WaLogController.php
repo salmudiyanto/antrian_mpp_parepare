@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\WaInbox;
 use App\Models\WaOutbox;
 use App\Services\Wa\Gateways;
 use Illuminate\Http\Request;
@@ -12,6 +13,10 @@ class WaLogController extends Controller
 {
     public function index(Request $request)
     {
+        if ($request->input('tab') === 'masuk') {
+            return $this->masuk();
+        }
+
         $status = $request->input('status');
         $q = WaOutbox::with('ticket')->orderByDesc('id');
         if (in_array($status, ['PENDING', 'PROCESSING', 'SENT', 'FAILED'], true)) {
@@ -28,6 +33,20 @@ class WaLogController extends Controller
             'rows' => $q->limit(100)->get(),
             'counts' => $counts,
             'status' => $status,
+            'gateway' => Gateways::activeName(),
+        ]);
+    }
+
+    /** Pesan masuk (permintaan QR lewat WhatsApp). Hanya baca. */
+    protected function masuk()
+    {
+        $since = now()->startOfDay()->toDateTimeString();
+        $counts = DB::table('wa_inbox')->where('created_at', '>=', $since)
+            ->selectRaw('result, COUNT(*) as n')->groupBy('result')->pluck('n', 'result');
+
+        return view('admin.wainbox', [
+            'rows' => WaInbox::with('registration')->orderByDesc('id')->limit(100)->get(),
+            'counts' => $counts,
             'gateway' => Gateways::activeName(),
         ]);
     }

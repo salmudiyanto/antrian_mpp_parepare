@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
+use App\Services\Wa\Gateways;
+use App\Services\Wa\Links;
 use Illuminate\Http\Request;
 
 class SettingController extends Controller
@@ -15,7 +17,25 @@ class SettingController extends Controller
         return view('admin.pengaturan', [
             'v' => function ($k, $d = '') { return old($k, Setting::getValue($k, $d)); },
             'kioskUrl' => $key !== '' ? url('/kiosk') . '?key=' . $key : null,
+            'waChecks' => $this->waChecks(),
+            'webhookUrl' => Links::url('/wa/webhook'),
         ]);
+    }
+
+    /** Status konfigurasi permintaan QR lewat WhatsApp. Nilai rahasia tidak pernah ditampilkan, hanya terisi atau belum. */
+    protected function waChecks()
+    {
+        $app = (string) (config('wa.public_url') ?: config('app.url'));
+        $local = (bool) preg_match('#^https?://(localhost|127\.|\[::1\])#i', $app);
+
+        return [
+            ['Gateway WhatsApp aktif (pengaturan di atas)', Gateways::activeName() === 'http', 'Pilih "Aktif" pada Gateway WhatsApp lalu simpan.'],
+            ['WA_GATEWAY_URL dan WA_GATEWAY_TOKEN terisi di .env', config('wa.url') && config('wa.token'), 'Isi di .env lalu jalankan php artisan config:cache.'],
+            ['WA_GATEWAY_NUMBER (nomor tujuan tombol) terisi', (bool) config('wa.gateway_number'), 'Isi nomor WhatsApp gateway (628...) di .env.'],
+            ['WA_WEBHOOK_SECRET terisi', (bool) config('wa.webhook_secret'), 'Isi rahasia di .env; isi nilai yang sama di bot.'],
+            ['Alamat publik bukan localhost (' . $app . ')', !$local, 'Atur APP_URL atau WA_PUBLIC_URL ke alamat yang bisa dibuka dari internet.'],
+            ['Ekstensi GD dengan PNG tersedia (gambar QR)', function_exists('imagepng'), 'Aktifkan ekstensi gd di php.ini.'],
+        ];
     }
 
     public function update(Request $request)

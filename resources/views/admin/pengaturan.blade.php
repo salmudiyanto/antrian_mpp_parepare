@@ -28,6 +28,27 @@
 </form>
 
 <section class="ad-section">
+    <h2>Permintaan QR lewat WhatsApp</h2>
+    <div class="card">
+        <p class="muted">Pemohon menekan tombol di halaman QR, WhatsApp terbuka dengan pesan <code>QR kode</code>, lalu server membalas dengan gambar QR. Pesan masuk diterima bot lalu diteruskan ke alamat di bawah.</p>
+        <ul class="ad-checks">
+            @foreach ($waChecks as [$label, $ok, $hint])
+                <li>
+                    @if ($ok)<span class="chip chip-ok">Siap</span>@else<span class="chip chip-warn">Belum</span>@endif
+                    <span>{{ $label }}@unless ($ok) <span class="muted ad-sub">: {{ $hint }}</span>@endunless</span>
+                </li>
+            @endforeach
+        </ul>
+        <div class="field">
+            <label for="wa_webhook_url">Alamat webhook (diteruskan oleh bot)</label>
+            <input id="wa_webhook_url" class="input" readonly value="{{ $webhookUrl }}" onfocus="this.select()">
+            <p class="muted ad-sub">Dikirim dengan metode POST dan header <code>X-Webhook-Secret</code>. Bot di server yang sama sebaiknya memakai alamat internal (mis. <code>http://localhost/.../wa/webhook</code>). Nilai rahasia tidak ditampilkan di sini.</p>
+        </div>
+        <p><a href="{{ route('admin.walog.index', ['tab' => 'masuk']) }}">Lihat pesan masuk</a></p>
+    </div>
+</section>
+
+<section class="ad-section">
     <h2>Alamat kiosk</h2>
     <div class="card">
         @if ($kioskUrl)
