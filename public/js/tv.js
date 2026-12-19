@@ -218,8 +218,10 @@
         var it = items[idx], m = $('media');
         Array.prototype.slice.call(m.children).forEach(function (c) { if (c.id !== 'media-empty') m.removeChild(c); });
         $('media-empty').hidden = true;
-        $('cap-title').textContent = it.title || '';
-        $('caption').hidden = false;
+        var judul = (it.title || '').trim();
+        $('cap-title').textContent = judul;
+        // Judul kosong atau hanya tanda baca (mis. "-") tidak ditampilkan.
+        $('caption').hidden = !/[A-Za-z0-9\u00C0-\u024F]/.test(judul);
 
         var el;
         if (it.type === 'VIDEO') {
