@@ -4,6 +4,7 @@
     var body = document.body;
     var DATA_URL = body.dataset.url;
     var AUDIO = body.dataset.audio;
+    var AUDIO_V = body.dataset.audioV ? '?v=' + body.dataset.audioV : '';
     // Peran penampil (/tv?peran=penampil): hanya menampilkan, tanpa suara dan tanpa membaca peristiwa panggilan.
     var VIEWER = body.dataset.viewer === '1';
     var POLL_MS = 2500;
@@ -71,7 +72,7 @@
 
     function playClip(name) {
         return new Promise(function (resolve, reject) {
-            var a = new Audio(AUDIO + '/' + name + '.mp3');
+            var a = new Audio(AUDIO + '/' + name + '.mp3' + AUDIO_V);
             a.onended = resolve;
             a.onerror = function () { reject(new Error('missing ' + name)); };
             var p = a.play();
@@ -82,7 +83,7 @@
     // Bel peringatan sebelum nomor disebut: berkas pengumuman.mpeg; bila gagal dimuat, bunyi ding bawaan.
     function bell() {
         return new Promise(function (resolve, reject) {
-            var a = new Audio(AUDIO + '/pengumuman.mpeg');
+            var a = new Audio(AUDIO + '/pengumuman.mpeg' + AUDIO_V);
             a.onended = resolve;
             a.onerror = function () { reject(new Error('missing bell')); };
             var p = a.play();

@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="{{ asset('css/tokens.css') }}?v={{ filemtime(public_path('css/tokens.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/tv.css') }}?v={{ filemtime(public_path('css/tv.css')) }}">
 </head>
-<body class="tv" data-url="{{ $dataUrl }}" data-audio="{{ asset('audio') }}" data-viewer="{{ $viewer ? '1' : '0' }}">
+<body class="tv" data-url="{{ $dataUrl }}" data-audio="{{ asset('audio') }}" data-audio-v="{{ $audioVersion }}" data-viewer="{{ $viewer ? '1' : '0' }}">
     <header class="tv-bar">
         <h2 class="tv-title"><img class="logo-mark" src="{{ asset('img/logo-mark.png') }}" width="44" height="44" alt=""><span>Mal Pelayanan Publik Kota Parepare</span></h2>
         <div class="tv-clock"><span id="tv-date"></span><strong id="tv-time">--.--</strong></div>
