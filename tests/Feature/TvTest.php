@@ -184,4 +184,22 @@ class TvTest extends TestCase
         $this->assertStringContainsString('max-age=86400', $cc);
         $this->assertStringNotContainsString('no-cache', $cc);
     }
+    public function test_url_media_pengumuman_relatif_dan_tidak_terkunci_ke_host_pertama_yang_mengisi_cache()
+    {
+        config(['tv.cache_seconds' => 60]);
+        \Illuminate\Support\Facades\Cache::forget('tv.shared');
+        $admin = User::create(['name' => 'A', 'username' => 'adm', 'password' => 'x', 'role' => 'admin', 'is_active' => true]);
+        $a = Announcement::create(['media_type' => 'IMAGE', 'file_path' => 'announcements/x.jpg', 'original_name' => 'x.jpg', 'mime_type' => 'image/jpeg', 'file_size' => 10, 'duration_seconds' => 10, 'created_by' => $admin->id, 'title' => 'T', 'sort_order' => 1, 'is_active' => true]);
+
+        // Layar pertama dibuka lewat localhost:8181 dan mengisi cache bersama; layar kedua lewat domain memakai isi cache yang sama.
+        $pertama = $this->call('GET', 'http://localhost:8181/tv/data')->json();
+        $kedua = $this->call('GET', 'https://domain.example/tv/data')->json();
+
+        $url = $kedua['announcements']['items'][0]['url'];
+        $this->assertSame($pertama['announcements']['items'][0]['url'], $url);
+        $this->assertStringStartsWith('/', $url);
+        $this->assertStringNotContainsString('localhost', $url);
+        $this->assertStringNotContainsString('://', $url);
+        $this->assertStringContainsString('/media/pengumuman/' . $a->id . '?v=', $url);
+    }
 }

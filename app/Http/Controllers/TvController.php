@@ -17,7 +17,11 @@ class TvController extends Controller
 {
     public function index(Request $request)
     {
-        return view('tv.index', ['dataUrl' => route('tv.data'), 'viewer' => $request->query('peran') === 'penampil']);
+        // Versi rekaman suara = waktu ubah berkas terbaru. Mengganti satu rekaman (mis. meja.mp3) cukup disalin;
+        // alamatnya berubah sehingga browser TV dan cache perantara memuat yang baru.
+        $audioVersion = max(array_merge([0], array_map('filemtime', glob(public_path('audio/*')) ?: [])));
+
+        return view('tv.index', ['dataUrl' => route('tv.data'), 'viewer' => $request->query('peran') === 'penampil', 'audioVersion' => $audioVersion]);
     }
 
     /**
@@ -150,7 +154,9 @@ class TvController extends Controller
                 return [
                     'id' => $a->id,
                     'type' => $a->media_type,
-                    'url' => route('tv.media', $a) . '?v=' . optional($a->updated_at)->timestamp,
+                    // Hanya path (tanpa host): hasil ini dicache dan dipakai bersama semua layar TV, sedangkan tiap layar
+                    // bisa dibuka lewat alamat berbeda (domain, IP LAN, localhost:8181). Path relatif selalu menuju asal halaman itu sendiri.
+                    'url' => parse_url(route('tv.media', $a), PHP_URL_PATH) . '?v=' . optional($a->updated_at)->timestamp,
                     'title' => $a->title,
                     'caption' => $a->caption,
                     'seconds' => max(3, (int) $a->duration_seconds),
